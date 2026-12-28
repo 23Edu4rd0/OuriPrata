@@ -1,7 +1,9 @@
 # Passagem
 
-## Atual: descoberta para arquitetura
-Ler `decisions/architect/operacao-da-loja.md`. Falta saber onde o site está publicado e se já há dados
-reais. Só depois propor alternativas. Nenhum código foi mudado.
+## Atual: produto, em aberto
+`decisions/product-manager/lancamento.md` tem fatos e suposições, sem requisitos. A resposta sobre como a
+loja vende hoje define o escopo do lançamento e quanto de `operacao-da-loja` entra nele.
 
 ## Histórico
+- 28/12/2026, descoberta para arquitetura: riscos em `decisions/architect/operacao-da-loja.md`. Nenhum
+  código foi mudado.
