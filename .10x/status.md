@@ -4,8 +4,8 @@
 
 - [x] Descoberta do projeto existente
 - [x] Verificar onde o site está no ar: não há site funcionando nos endereços encontrados
-- [ ] `lancamento`: confirmar problema e público
-- [ ] `lancamento`: escopo e critérios de sucesso
+- [x] `lancamento`: confirmar problema e público
+- [ ] `lancamento`: aprovar escopo e critérios de sucesso (propostos)
 - [ ] `operacao-da-loja`: alternativas e ADR
 
-**Aguardando:** como a OuriPrata vende hoje.
+**Aguardando:** aprovação da opção B, vitrine medida.
