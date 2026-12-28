@@ -7,3 +7,5 @@
 - Sem verificação de saúde no `railway.json` e sem alerta de erro.
 - Nenhum backup de banco ou fotos configurado no repositório.
 - O repositório é público. Não foi achada credencial real no histórico.
+
+Área ativa desde 28/12/2026: `typescript-na-cloudflare`. O que está acima descreve o Django, que ficou como referência.

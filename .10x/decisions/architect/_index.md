@@ -15,3 +15,5 @@ Princípios já seguidos no código:
 - `mudar_situacao` muda a situação do pedido; a exceção é o pagamento aprovado depois do cancelamento.
 - O estado do pagamento vem da API do Mercado Pago, nunca do corpo do aviso.
 - `catalogo` e `loja` dependem um do outro. Aceitável neste tamanho.
+
+Área ativa desde 28/12/2026: `typescript-na-cloudflare`. O que está acima descreve o Django, que ficou como referência.

@@ -26,7 +26,7 @@ import {
 } from './telas';
 
 export const painel = new Hono<Ambiente>();
-painel.use(async (c, next) => {
+painel.use('/painel/*', async (c, next) => {
   if (!c.var.usuario) {
     const url = new URL(c.req.url);
     const next = `?next=${encodeURIComponent(url.pathname + url.search)}`;
@@ -48,7 +48,7 @@ const mudou = (campos: Campo[], antes: Valores, depois: Valores) => campos.filte
 
 // --- Início, resultados e mensagens ------------------------------------------------
 
-painel.get('/', async (c) => {
+painel.get('/painel/', async (c) => {
   const db = c.get('db');
   const conta = (cond: SQL) => sql<number>`coalesce(sum(iif(${cond}, 1, 0)), 0)`;
   const [numeros, [[totais], [msgs], acabando]] = await Promise.all([resumo(db, 30), db.batch([
@@ -60,17 +60,17 @@ painel.get('/', async (c) => {
   const cobrarBackup = eu(c).role === 'dono' && totais!.total > 0 && (lastBackupAt ?? 0) < agora() - 7 * 86400;
   return tela(c, <TelaInicio u={eu(c)} d={{ numeros, ...totais!, mensagens: msgs!.n, acabando, cobrarBackup }} />);
 });
-painel.get('/resultados/', async (c) => {
+painel.get('/painel/resultados/', async (c) => {
   const dias = { 7: 7, 90: 90 }[c.req.query('dias') ?? ''] ?? 30;
   return tela(c, <TelaResultados u={eu(c)} dias={dias} r={await resumo(c.get('db'), dias)} />);
 });
-painel.get('/mensagens/', async (c) => {
+painel.get('/painel/mensagens/', async (c) => {
   const db = c.get('db');
   const [t] = await db.select({ n }).from(messages);
   const p = paginar(new URL(c.req.url), t!.n, 30);
   return tela(c, <TelaMensagens u={eu(c)} p={p} lista={await db.select().from(messages).orderBy(asc(messages.isDone), desc(messages.createdAt)).limit(30).offset(p.inicio)} />);
 });
-painel.post('/mensagens/', async (c) => {
+painel.post('/painel/mensagens/', async (c) => {
   const db = c.get('db');
   const f = await lerCorpo(c.req);
   const id = eq(messages.id, Number(um(f, 'id')) || 0);
@@ -80,7 +80,7 @@ painel.post('/mensagens/', async (c) => {
   } else await db.update(messages).set({ isDone: sql`not ${messages.isDone}` }).where(id);
   return c.redirect(c.req.url, 303);
 });
-painel.post('/fotos/', async (c) => { const r = await receberFoto(c); return c.json(r, 'erro' in r ? 400 : 200); });
+painel.post('/painel/fotos/', async (c) => { const r = await receberFoto(c); return c.json(r, 'erro' in r ? 400 : 200); });
 
 // --- Peças -----------------------------------------------------------------------------
 
@@ -104,7 +104,7 @@ async function slugLivre(db: Banco, tabela: typeof products | typeof categories 
   return slug;
 }
 
-painel.get('/pecas/', async (c) => {
+painel.get('/painel/pecas/', async (c) => {
   const db = c.get('db');
   const busca = (c.req.query('q') ?? '').trim().slice(0, 80);
   const filtro = c.req.query('filtro') ?? '';
@@ -178,9 +178,9 @@ async function editarPeca(c: Ctx) {
   avisar(c, `“${valores.name}” foi salva.`);
   return c.redirect(um(f, 'mais_uma') ? '/painel/pecas/nova/' : '/painel/pecas/', 303);
 }
-painel.on(['GET', 'POST'], ['/pecas/nova/', '/pecas/:id{[0-9]+}/'], editarPeca);
+painel.on(['GET', 'POST'], ['/painel/pecas/nova/', '/painel/pecas/:id{[0-9]+}/'], editarPeca);
 
-painel.post('/pecas/:id{[0-9]+}/duplicar/', async (c) => {
+painel.post('/painel/pecas/:id{[0-9]+}/duplicar/', async (c) => {
   const db = c.get('db');
   const id = Number(c.req.param('id'));
   const [[p], tams, fotos] = await db.batch([
@@ -198,7 +198,7 @@ painel.post('/pecas/:id{[0-9]+}/duplicar/', async (c) => {
   avisar(c, 'Cópia criada como rascunho, com o estoque dos tamanhos zerado.');
   return c.redirect(`/painel/pecas/${productId}/`, 303);
 });
-painel.post('/pecas/:id{[0-9]+}/excluir/', async (c) => {
+painel.post('/painel/pecas/:id{[0-9]+}/excluir/', async (c) => {
   const [p] = await c.get('db').delete(products).where(eq(products.id, Number(c.req.param('id')))).returning({ name: products.name });
   if (!p) return naoEncontrada(c);
   await anotar(c, `Excluiu a peça ${p.name}`);
@@ -210,7 +210,7 @@ painel.post('/pecas/:id{[0-9]+}/excluir/', async (c) => {
 
 const cadastro = (c: Ctx) => { const nome = c.req.param('nome') ?? ''; return Object.hasOwn(CADASTROS, nome) ? { nome, def: CADASTROS[nome]! } : null; };
 
-painel.get('/cadastros/:nome/', async (c) => {
+painel.get('/painel/cadastros/:nome/', async (c) => {
   const k = cadastro(c);
   if (!k) return naoEncontrada(c);
   const { tabela: t, campos } = k.def;
@@ -258,8 +258,8 @@ async function editarCadastro(c: Ctx) {
   avisar(c, 'Salvo.');
   return c.redirect(`/painel/cadastros/${nome}/`, 303);
 }
-painel.on(['GET', 'POST'], ['/cadastros/:nome/novo/', '/cadastros/:nome/:id{[0-9]+}/'], editarCadastro);
-painel.post('/cadastros/:nome/:id{[0-9]+}/excluir/', async (c) => {
+painel.on(['GET', 'POST'], ['/painel/cadastros/:nome/novo/', '/painel/cadastros/:nome/:id{[0-9]+}/'], editarCadastro);
+painel.post('/painel/cadastros/:nome/:id{[0-9]+}/excluir/', async (c) => {
   const k = cadastro(c);
   if (!k) return naoEncontrada(c);
   const db = c.get('db');
@@ -280,8 +280,8 @@ painel.post('/cadastros/:nome/:id{[0-9]+}/excluir/', async (c) => {
 
 // --- Textos e configurações -----------------------------------------------------------------
 
-painel.get('/paginas/', async (c) => tela(c, <TelaPaginas u={eu(c)} lista={await c.get('db').select().from(pages).orderBy(asc(pages.title))} />));
-painel.on(['GET', 'POST'], '/paginas/:id{[0-9]+}/', async (c) => {
+painel.get('/painel/paginas/', async (c) => tela(c, <TelaPaginas u={eu(c)} lista={await c.get('db').select().from(pages).orderBy(asc(pages.title))} />));
+painel.on(['GET', 'POST'], '/painel/paginas/:id{[0-9]+}/', async (c) => {
   const db = c.get('db');
   const [p] = await db.select().from(pages).where(eq(pages.id, Number(c.req.param('id'))));
   if (!p) return naoEncontrada(c);
@@ -295,7 +295,7 @@ painel.on(['GET', 'POST'], '/paginas/:id{[0-9]+}/', async (c) => {
   return c.redirect('/painel/paginas/', 303);
 });
 
-painel.on(['GET', 'POST'], '/pagina-inicial/', async (c) => {
+painel.on(['GET', 'POST'], '/painel/pagina-inicial/', async (c) => {
   const db = c.get('db');
   const secoes = await db.select().from(homeSections).orderBy(asc(homeSections.order));
   if (c.req.method !== 'POST') return tela(c, <TelaSecoes u={eu(c)} secoes={secoes} erros={{}} />);
@@ -317,7 +317,7 @@ painel.on(['GET', 'POST'], '/pagina-inicial/', async (c) => {
 for (const [nome, def] of Object.entries(CONFIGURACOES)) {
   const comPaleta = nome === 'aparencia';
   const campos = [...def.partes.flatMap((p) => p.campos), ...(comPaleta ? [{ ...PALETA, opcoes: Object.keys(PALETAS).map((k) => [k, k] as [string, string]) }, ...COR] : [])];
-  painel.on(['GET', 'POST'], `/${nome}/`, async (c) => {
+  painel.on(['GET', 'POST'], `/painel/${nome}/`, async (c) => {
     const { site } = c.var;
     const mostrar = (valores: Valores, erros: Erros) => tela(c, <TelaConfig u={eu(c)} tela={def} comPaleta={comPaleta} valores={valores} erros={erros} />);
     if (c.req.method !== 'POST') return mostrar({ ...site, usarCor: Boolean(site.accentColor) }, {});
@@ -360,8 +360,8 @@ async function mostrarCodigos(c: Ctx) {
   await db.batch([db.delete(recoveryCodes).where(eq(recoveryCodes.userId, userId)), db.insert(recoveryCodes).values(linhas)]);
   return tela(c, <TelaCodigos u={eu(c)} codigos={codigos} />);
 }
-painel.get('/seguranca/', (c) => telaSeguranca(c));
-painel.post('/seguranca/', async (c) => {
+painel.get('/painel/seguranca/', (c) => telaSeguranca(c));
+painel.post('/painel/seguranca/', async (c) => {
   const db = c.get('db');
   const u = eu(c);
   const f = await lerCorpo(c.req);
@@ -406,16 +406,16 @@ painel.post('/seguranca/', async (c) => {
 
 // --- Só donos -------------------------------------------------------------------------------------
 
-painel.use('/equipe/*', soDono);
-painel.use('/historico/', soDono);
-painel.use('/backup/', soDono);
+painel.use('/painel/equipe/*', soDono);
+painel.use('/painel/historico/', soDono);
+painel.use('/painel/backup/', soDono);
 
 async function telaEquipe(c: Ctx, extra: { link?: { url: string; para: string }; erro?: string } = {}) {
   const lista = await c.get('db').select().from(users).orderBy(asc(users.role), asc(users.name));
   return tela(c, <TelaEquipe u={eu(c)} pessoas={lista.map((p) => ({ id: p.id, name: p.name, email: p.email, role: p.role, dois: Boolean(p.totpSecret) }))} {...extra} />);
 }
-painel.get('/equipe/', (c) => telaEquipe(c));
-painel.post('/equipe/', async (c) => {
+painel.get('/painel/equipe/', (c) => telaEquipe(c));
+painel.post('/painel/equipe/', async (c) => {
   const db = c.get('db');
   const f = await lerCorpo(c.req);
   const para = um(f, 'para');
@@ -432,13 +432,13 @@ painel.post('/equipe/', async (c) => {
   await anotar(c, pessoa ? `Criou link de senha nova para ${pessoa.name}` : `Criou convite de ${para}`, '', true);
   return telaEquipe(c, { link: { url: `${new URL(c.req.url).origin}/conta/convite/${token}/`, para: pessoa?.name ?? 'a pessoa' } });
 });
-painel.post('/equipe/:id{[0-9]+}/remover/', async (c) => {
+painel.post('/painel/equipe/:id{[0-9]+}/remover/', async (c) => {
   // Ninguém remove a si mesmo, então sempre sobra um dono.
   const [p] = await c.get('db').delete(users).where(and(eq(users.id, Number(c.req.param('id'))), ne(users.id, eu(c).id))).returning({ name: users.name });
   if (p) { await anotar(c, `Removeu o acesso de ${p.name}`, '', true); avisar(c, 'Acesso removido.'); }
   return c.redirect('/painel/equipe/', 303);
 });
-painel.get('/historico/', async (c) => {
+painel.get('/painel/historico/', async (c) => {
   const db = c.get('db');
   const [t] = await db.select({ n }).from(auditLogs);
   const p = paginar(new URL(c.req.url), t!.n, 50);
@@ -449,8 +449,8 @@ painel.get('/historico/', async (c) => {
  *  a restauração insere nela, e uma tabela só aponta para as anteriores. */
 export const TABELAS_BACKUP = ['site_config', 'categories', 'materials', 'occasions', 'products', 'product_images', 'product_variants', 'collections', 'collection_products', 'home_sections', 'benefits', 'testimonials', 'faqs', 'pages', 'messages', 'daily_counts'];
 const COLUNAS_FOTO = ['logo', 'hero_image', 'hero_image_mobile', 'image', 'try_on_image'];
-painel.get('/backup/', (c) => tela(c, <TelaBackup u={eu(c)} ultimo={c.var.site.lastBackupAt} />));
-painel.post('/backup/', async (c) => {
+painel.get('/painel/backup/', (c) => tela(c, <TelaBackup u={eu(c)} ultimo={c.var.site.lastBackupAt} />));
+painel.post('/painel/backup/', async (c) => {
   const erro = await confirmarIdentidade(c, await lerCorpo(c.req));
   if (erro) return c.json({ error: erro }, 403);
   const r = await c.env.DB.batch<Record<string, unknown>>(TABELAS_BACKUP.map((t) => c.env.DB.prepare(`SELECT * FROM ${t}`)));
@@ -460,7 +460,7 @@ painel.post('/backup/', async (c) => {
   return c.json({ versao: 1, feitoEm: agora(), tabelas, fotos });
 });
 /** O navegador avisa quando o arquivo ficou pronto: só aí o backup existe. */
-painel.post('/backup/pronto/', soDono, async (c) => {
+painel.post('/painel/backup/pronto/', soDono, async (c) => {
   await c.get('db').update(siteConfig).set({ lastBackupAt: agora() }).where(eq(siteConfig.id, 1));
   return c.body(null, 204);
 });

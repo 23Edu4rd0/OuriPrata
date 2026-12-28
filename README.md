@@ -1,80 +1,117 @@
 # OuriPrata
 
-Site de joalheria em Django. Começa como **portfólio** (vitrine e WhatsApp) e vira **loja** quando
-quem cuida dela cadastra a conta de recebimento e liga as vendas no painel, sem mexer em código.
+Site de joalheria: vitrine com busca, provador virtual, assistente, promoções e pedido pelo
+WhatsApp, mais um painel para a loja mudar tudo sem mexer em código. Roda inteiro no plano grátis
+da Cloudflare, em TypeScript.
+
+O projeto Django que veio antes continua no repositório só como referência para a venda online, que
+ainda não foi refeita ([docs/django.md](docs/django.md)). Ele não é publicado.
 
 ## Para quem cuida da loja
 
-Entre em `/conta/entrar/` e o painel abre em `/painel/`.
+O painel fica em `/painel/`. O acesso é criado por um link que o dono envia em **Equipe**.
 
 | Quero… | Tela |
 | --- | --- |
 | Cadastrar peça, preço, promoção, tamanhos e fotos | Peças |
+| Ver quais peças geram conversa e de onde vêm as visitas | Resultados |
 | Trocar cores, letras, logotipo, banner e faixa de aviso | Aparência |
 | Escolher e ordenar o que aparece na capa | Página inicial |
-| Mudar WhatsApp, endereço, redes e dados legais | Contato e dados |
-| Criar cupom | Cupons |
+| Mudar WhatsApp, Instagram, endereço e dados legais | Contato e dados |
+| Esconder preços, ligar ou desligar assistente e provador | Preços e recursos |
 | Editar Sobre, privacidade, termos e trocas | Páginas |
-| Ligar a inteligência artificial do assistente | Assistente e provador |
-| Dar acesso a outra pessoa | Equipe |
+| Dar acesso a outra pessoa, ou senha nova a quem esqueceu | Equipe |
+| Guardar uma cópia de tudo | Backup |
 
-### Começar a vender
-
-1. **Segurança**: ative a verificação em duas etapas e guarde os códigos de reserva.
-2. **Pagamentos**: cadastre a chave Pix e, se quiser cartão e boleto, o Mercado Pago.
-3. **Contato e dados**: preencha nome ou razão social, CNPJ/CPF, e-mail, WhatsApp e endereço.
-4. **Entregas**: crie pelo menos uma forma de entrega. O valor é fixo, por estado; não há cálculo
-   automático dos Correios.
-5. **E-mail**: configure o envio, para os avisos de pedido chegarem.
-6. **Vendas**: ligue a venda online e faça um pedido de teste.
-
-No Pix direto, confira o valor **no extrato do banco** antes de confirmar o pedido. Comprovante
-enviado por mensagem pode ser falso.
+Na bio do Instagram, use o endereço com `/?utm_source=instagram` (está pronto em Resultados).
 
 ## Para quem desenvolve
 
+Precisa do Node 22. O arquivo `.dev.vars` guarda o segredo local e não vai para o Git.
+
 ```bash
-poetry install
-cp .env.example .env
-poetry run python manage.py migrate
-poetry run python manage.py createsuperuser
-poetry run python manage.py runserver
+npm ci
 ```
 
-O CSS compilado fica no repositório porque o Railway não tem Node. Depois de mudar classes:
-
 ```bash
-cd theme/static_src && npm ci && npm run build
+echo "SEGREDO=$(openssl rand -hex 32)" > .dev.vars
 ```
 
-Testes e estilo:
+```bash
+npm run dev
+```
+
+Com o site no ar em `http://localhost:8787`, crie o primeiro acesso:
 
 ```bash
-poetry run python manage.py test tests
-poetry run ruff check .
+npm run convite
+```
+
+Antes de publicar:
+
+```bash
+npm run tipos && npm test
 ```
 
 | Pasta | O que tem |
 | --- | --- |
-| `catalogo/` | Peças, coleções, busca e vitrine |
-| `loja/` | Configuração, preços, cupons, pedidos, Pix, Mercado Pago e segurança |
-| `painel/` | Telas de administração |
-| `assistente/` | Assistente, com IA ou no modo básico |
-| `accounts/` | Contas, favoritos e histórico |
-| `docs/decisoes.md` | O que foi decidido e por quê |
+| `src/rotas/` | Vitrine, entrada da equipe |
+| `src/painel/` | Painel. `campos.ts` lista tudo que dá para editar |
+| `src/views/` | O HTML das páginas |
+| `src/comum/` | Busca, preços, senhas, sessões, fotos e contagem de visitas |
+| `src/db/`, `migrations/` | Tabelas (Drizzle). Depois de mudar: `npm run banco:migrar` |
+| `static/`, `estilos/` | JavaScript, imagens e CSS do navegador |
+| `testes/` | Testes, com o banco e as fotos da Cloudflare simulados no computador |
 | `DESIGN.md` | Cores, letras, espaços e componentes |
+| `.10x/adrs/` | O que foi decidido e por quê |
 
 ### Publicar
 
-O deploy é no Railway (`deploy-railway.sh`). As variáveis estão explicadas em `.env.example`. Com
-domínio próprio, defina `SITE_URL`, `ALLOWED_HOSTS` e `CSRF_TRUSTED_ORIGINS`. Defina também
-`FIELD_ENCRYPTION_KEY` antes de cadastrar tokens: trocá-la depois obriga a recadastrá-los.
-
-### Perdi o celular e os códigos de reserva
-
-Com acesso ao servidor, remova a segunda etapa da conta e ative de novo pelo painel. Enquanto
-nenhum dono tiver a verificação ativa, a venda online fica fechada.
+Na primeira vez, entre na conta (`npx wrangler login`), crie o banco e o espaço das fotos e copie os
+dois códigos para `wrangler.jsonc`:
 
 ```bash
-python manage.py shell -c "from django.contrib.auth.models import User; from django_otp import devices_for_user; [d.delete() for d in devices_for_user(User.objects.get(username='USUARIO'))]"
+npx wrangler d1 create ouriprata
 ```
+
+```bash
+npx wrangler kv namespace create FOTOS
+```
+
+Publique, grave o segredo e crie o link do primeiro dono:
+
+```bash
+npm run publicar
+```
+
+```bash
+openssl rand -hex 32 | npx wrangler secret put SEGREDO
+```
+
+```bash
+npm run convite -- https://endereco-do-site
+```
+
+Depois, `npm run publicar` basta. **Não troque o `SEGREDO`:** as senhas e a verificação em duas etapas
+de todos deixam de funcionar, e cada pessoa precisa de um link novo.
+
+Para desfazer uma publicação ruim, `npx wrangler rollback`. Para voltar só o banco a um momento dos
+últimos 7 dias, `npx wrangler d1 time-travel restore ouriprata --timestamp=2026-12-28T12:00:00Z`.
+
+### Restaurar um backup
+
+Descompacte o arquivo baixado no painel. O comando **troca** peças, textos e mensagens atuais pelos do
+backup; as contas da equipe não mudam. Teste antes com `--local`.
+
+```bash
+node scripts/restaurar.mjs pasta-do-backup --remote
+```
+
+### Ninguém consegue entrar
+
+Quem tem acesso à conta da Cloudflare cria um link de dono novo com `npm run convite`, como acima.
+
+### Limites do plano grátis
+
+100 mil pedidos por dia, 10 ms de processador por pedido, 1 GB de fotos e mil fotos enviadas por dia
+(cada foto conta como duas). Passando do limite, o site mostra erro até o dia seguinte; não há cobrança.

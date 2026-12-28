@@ -10,9 +10,10 @@ const { searchIndex: _, description: __, searchTerms: ___, ...colunas } = getTab
 /** Tudo que o cartão usa, sem uma consulta por peça. */
 const cartao = {
   ...colunas,
-  material: materials.name,
-  category: categories.name,
-  categorySlug: categories.slug,
+  // Com apelido: num batch o D1 devolve objetos, e duas colunas "name" viram uma só.
+  material: sql<string>`${materials.name}`.as('material'),
+  category: sql<string | null>`${categories.name}`.as('category'),
+  categorySlug: sql<string | null>`${categories.slug}`.as('category_slug'),
   /** Nulo quando a peça não tem tamanhos. */
   estoqueTamanhos: sql<number | null>`(select sum(${productVariants.stock}) from ${productVariants} where ${productVariants.productId} = ${products.id})`,
 };

@@ -62,7 +62,7 @@ app.use(async (c, next) => {
 
 app.route('/', vitrine);
 app.route('/conta', conta);
-app.route('/painel', painel);
+app.route('/', painel);
 
 app.notFound((c) => (c.var.site ? naoEncontrada(c) : c.text('Não encontrado', 404)));
 app.onError((erro, c) => {
