@@ -1,6 +1,6 @@
 {% load loja %}
 <article class="group relative">
-  <div class="relative aspect-[4/5] overflow-hidden rounded-xl bg-cream-200">
+  <div class="relative aspect-[4/5] overflow-hidden rounded-controle bg-prata-100">
     {% if product.image %}<img src="{{ product.image.url }}" alt="" loading="lazy" decoding="async" class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04] {% if product.is_out_of_stock %}opacity-60{% endif %}">
     {% else %}<div class="flex h-full items-center justify-center text-4xl text-ink/25"><i class="bi bi-gem" aria-hidden="true"></i></div>{% endif %}
     <div class="absolute left-2.5 top-2.5 flex flex-col items-start gap-1.5">
@@ -10,7 +10,7 @@
     </div>
   </div>
   <div class="pt-3">
-    <h3 class="line-clamp-2 text-[.95rem] font-medium leading-snug text-ink"><a href="{{ product.get_absolute_url }}" class="after:absolute after:inset-0 after:content-['']">{{ product.name }}</a></h3>
+    <h3 class="line-clamp-2 text-sm font-medium leading-snug text-ink"><a href="{{ product.get_absolute_url }}" class="after:absolute after:inset-0 after:content-['']">{{ product.name }}</a></h3>
     {% if product.material %}<p class="mt-0.5 text-sm text-ink/65">{{ product.material.name }}</p>{% endif %}
     <p class="mt-1.5">{% include 'landing_page/partials/_preco.html' with classe='text-base' %}</p>
   </div>

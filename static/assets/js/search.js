@@ -26,10 +26,10 @@
     function mostrar(d) {
       const id = (n) => `${lista.id}-${n}`;
       let n = 0;
-      const item = 'flex items-center gap-3 rounded-xl p-2 text-ink hover:bg-cream-100 aria-selected:bg-cream-200';
+      const item = 'flex items-center gap-3 rounded-controle p-2 text-ink hover:bg-cream-100 aria-selected:bg-cream-200';
       let html = d.corrected ? `<p class="px-2 pb-1 pt-2 text-sm">Resultados para <strong>${OP.esc(d.corrected)}</strong></p>` : '';
       html += d.categories.map((c) => `<a role="option" id="${id(n++)}" class="${item}" href="${OP.esc(c.url)}" tabindex="-1"><i class="bi bi-grid w-12 text-center" aria-hidden="true"></i>Ver tudo em ${OP.esc(c.name)}</a>`).join('');
-      html += d.suggestions.map((s) => `<a role="option" id="${id(n++)}" class="${item}" href="${OP.esc(s.url)}" tabindex="-1"><span class="h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-cream-200">${s.image ? `<img src="${OP.esc(s.image)}" alt="" class="h-full w-full object-cover">` : ''}</span><span class="min-w-0 flex-1"><span class="block truncate font-medium">${OP.esc(s.name)}</span><span class="text-sm text-ink/70">${OP.esc(s.price)}</span></span></a>`).join('');
+      html += d.suggestions.map((s) => `<a role="option" id="${id(n++)}" class="${item}" href="${OP.esc(s.url)}" tabindex="-1"><span class="h-12 w-12 shrink-0 overflow-hidden rounded-controle bg-cream-200">${s.image ? `<img src="${OP.esc(s.image)}" alt="" class="h-full w-full object-cover">` : ''}</span><span class="min-w-0 flex-1"><span class="block truncate font-medium">${OP.esc(s.name)}</span><span class="text-sm text-ink/70">${OP.esc(s.price)}</span></span></a>`).join('');
       if (d.total > d.suggestions.length) html += `<a role="option" id="${id(n++)}" class="${item} justify-center font-medium" href="${searchUrl}?q=${encodeURIComponent(d.query)}" tabindex="-1">Ver os ${d.total} resultados</a>`;
       if (!n) html = '<p class="p-3 text-sm">Nenhuma peça com essas palavras.</p>';
       lista.innerHTML = html;

@@ -62,6 +62,7 @@ poetry run ruff check .
 | `assistente/` | Assistente, com IA ou no modo básico |
 | `accounts/` | Contas, favoritos e histórico |
 | `docs/decisoes.md` | O que foi decidido e por quê |
+| `DESIGN.md` | Cores, letras, espaços e componentes |
 
 ### Publicar
 

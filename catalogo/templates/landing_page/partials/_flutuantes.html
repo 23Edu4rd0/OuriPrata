@@ -1,16 +1,16 @@
 <div class="fixed bottom-4 right-4 z-30 flex flex-col items-end gap-3 md:bottom-6 md:right-6">
   {% if site.assistant_active %}
-  <button type="button" id="assistantToggle" class="flex h-14 min-w-14 items-center justify-center gap-2 rounded-full bg-ink md:px-5 text-[.95rem] font-medium text-white shadow-soft transition-colors hover:bg-gold-700" aria-haspopup="dialog">
+  <button type="button" id="assistantToggle" class="flex h-14 min-w-14 items-center justify-center gap-2 rounded-full bg-ink md:px-5 text-sm font-medium text-white shadow-soft transition-colors hover:bg-gold-700" aria-haspopup="dialog">
     <i class="bi bi-chat-dots text-xl" aria-hidden="true"></i><span class="sr-only md:not-sr-only">Ajuda</span>
   </button>
   {% elif site.whatsapp_url %}
-  <a href="{{ site.whatsapp_url }}" target="_blank" rel="noopener" class="flex h-14 w-14 items-center justify-center rounded-full bg-[#128C4A] text-2xl text-white shadow-soft" aria-label="Fale conosco no WhatsApp"><i class="bi bi-whatsapp" aria-hidden="true"></i></a>
+  <a href="{{ site.whatsapp_url }}" target="_blank" rel="noopener" class="flex h-14 w-14 items-center justify-center rounded-full bg-whatsapp text-2xl text-white shadow-soft" aria-label="Fale conosco no WhatsApp"><i class="bi bi-whatsapp" aria-hidden="true"></i></a>
   {% endif %}
 </div>
 {% if site.assistant_active %}
-<section id="assistantPanel" hidden role="dialog" aria-labelledby="assistantTitle" class="fixed inset-x-0 bottom-0 z-[60] flex h-[85dvh] flex-col overflow-hidden rounded-t-3xl border border-ink/10 bg-cream-50 shadow-soft sm:inset-x-auto sm:bottom-6 sm:right-6 sm:h-[600px] sm:max-h-[calc(100dvh-3rem)] sm:w-[400px] sm:rounded-3xl">
+<section id="assistantPanel" hidden role="dialog" aria-labelledby="assistantTitle" class="fixed inset-x-0 bottom-0 z-[60] flex h-[85dvh] flex-col overflow-hidden rounded-t-painel border border-ink/10 bg-cream-50 shadow-soft sm:inset-x-auto sm:bottom-6 sm:right-6 sm:h-[600px] sm:max-h-[calc(100dvh-3rem)] sm:w-[400px] sm:rounded-painel">
   <header class="flex items-center gap-3 bg-ink py-3 pl-5 pr-3 text-white">
-    <div class="flex-1"><h2 id="assistantTitle" class="font-serif text-2xl font-medium leading-none text-white">{{ site.assistant_name }}</h2><p class="mt-1 text-xs text-white/75">Assistente automática da {{ site.brand_name }}</p></div>
+    <div class="flex-1"><h2 id="assistantTitle" class="font-serif text-t3 font-medium leading-none text-white">{{ site.assistant_name }}</h2><p class="mt-1 text-xs text-white/75">Assistente automática da {{ site.brand_name }}</p></div>
     <button type="button" id="assistantClose" class="flex h-11 w-11 items-center justify-center rounded-full hover:bg-white/10" aria-label="Fechar conversa"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
   </header>
   <div id="assistantLog" class="flex-1 space-y-4 overflow-y-auto p-4" role="log" aria-live="polite" data-greeting="{{ site.assistant_greeting }}"></div>

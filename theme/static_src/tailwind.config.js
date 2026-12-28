@@ -13,12 +13,27 @@ module.exports = {
     // Uma classe colada em `%}` ou `{%` não seria reconhecida; as que estão
     // dentro da tag (classe='...') continuam valendo.
     transform: { html: (s) => `${s} ${s.replace(/\{%.*?%\}|\{\{.*?\}\}/g, ' ')}` } },
+    // Papéis e motivos de cada valor: DESIGN.md
     theme: {
+        // Sem `extend`: só existem estes cantos, para nenhuma tela inventar outro.
+        borderRadius: { none: '0', controle: '2px', painel: '4px', full: '9999px' },
         extend: {
+            fontSize: {
+                xs: ['.75rem', '1rem'],
+                sm: ['.9375rem', '1.4rem'],
+                base: ['1rem', '1.625rem'],
+                lg: ['1.125rem', '1.75rem'],
+                t3: ['1.5rem', '1.2'],
+                t2: ['clamp(2rem, 1.7rem + 1.3vw, 2.625rem)', '1.12'],
+                t1: ['clamp(2.375rem, 2rem + 1.6vw, 3.125rem)', '1.08'],
+                display: ['clamp(2.9rem, 2rem + 3.6vw, 4.75rem)', '1.02'],
+            },
             colors: {
                 cream: escala('cream', [50, 100, 200, 300]),
                 gold: escala('gold', [50, 100, 200, 300, 400, 500, 600, 700]),
+                prata: escala('prata', [100, 200]),
                 ink: cor('ink'),
+                whatsapp: '#128C4A',
             },
             fontFamily: {
                 serif: 'var(--font-titulo)',
@@ -26,7 +41,6 @@ module.exports = {
             },
             boxShadow: {
                 soft: '0 18px 50px rgb(var(--ink) / 0.12)',
-                card: '0 8px 24px rgb(var(--ink) / 0.07)',
             },
             keyframes: {
                 surge: {

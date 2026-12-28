@@ -5,7 +5,7 @@
 {% include 'landing_page/partials/_titulo_pagina.html' with titulo='Favoritos' %}
 <div class="op-container min-h-[45vh] pb-20">
   <div id="favoritos" data-url="{% url 'product_cards' %}" class="grid grid-cols-2 gap-x-4 gap-y-9 md:grid-cols-3 md:gap-x-6 lg:grid-cols-4"></div>
-  <div id="favoritosVazio" hidden class="rounded-2xl bg-cream-100 px-6 py-12"><h2 class="op-h3">Nada guardado ainda</h2><p class="mt-2">Toque no coração de uma peça para encontrá-la aqui depois.</p><a href="{% url 'all_products' %}" class="op-btn op-btn--dark mt-6">Ver as joias</a></div>
+  <div id="favoritosVazio" hidden class="rounded-painel bg-cream-100 px-6 py-12"><h2 class="op-h3">Nada guardado ainda</h2><p class="mt-2">Toque no coração de uma peça para encontrá-la aqui depois.</p><a href="{% url 'all_products' %}" class="op-btn op-btn--dark mt-6">Ver as joias</a></div>
   {% if not user.is_authenticated %}<p class="mt-10 text-sm">Os favoritos ficam neste aparelho. <a class="op-link" href="{% url 'login' %}?next={{ request.path }}">Entre na sua conta</a> para vê-los em qualquer lugar.</p>{% endif %}
 </div>
 {% endblock %}

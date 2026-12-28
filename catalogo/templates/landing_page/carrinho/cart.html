@@ -4,7 +4,7 @@
 {% block content %}
 {% if vendas_abertas %}{% include 'landing_page/partials/_titulo_pagina.html' with titulo='Carrinho' %}{% else %}{% include 'landing_page/partials/_titulo_pagina.html' with titulo='Lista de interesse' texto='Junte as peças que gostou e envie tudo de uma vez pelo WhatsApp.' %}{% endif %}
 <div class="op-container min-h-[45vh] pb-20" id="carrinho" data-vendas="{% if vendas_abertas %}1{% endif %}" data-whatsapp="{{ site.whatsapp_url }}" data-loja="{{ site.brand_name }}">
-  <div id="carrinhoVazio" hidden class="rounded-2xl bg-cream-100 px-6 py-12"><h2 class="op-h3">Nenhuma peça aqui ainda</h2><p class="mt-2">Escolha uma joia e ela aparece nesta página.</p><a href="{% url 'all_products' %}" class="op-btn op-btn--dark mt-6">Ver as joias</a></div>
+  <div id="carrinhoVazio" hidden class="rounded-painel bg-cream-100 px-6 py-12"><h2 class="op-h3">Nenhuma peça aqui ainda</h2><p class="mt-2">Escolha uma joia e ela aparece nesta página.</p><a href="{% url 'all_products' %}" class="op-btn op-btn--dark mt-6">Ver as joias</a></div>
   <div id="carrinhoCheio" hidden class="grid gap-10 lg:grid-cols-[1.7fr_1fr] lg:gap-14">
     <div><div id="carrinhoAviso" role="status" class="mb-4 empty:hidden"></div><ul id="linhas" class="divide-y divide-ink/10 border-y border-ink/10"></ul></div>
     <aside class="op-panel h-fit lg:sticky lg:top-28" aria-label="Resumo">

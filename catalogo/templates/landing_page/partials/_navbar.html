@@ -8,7 +8,7 @@
     <button type="button" id="navToggle" class="op-icon-btn -ml-2 lg:hidden" aria-label="Abrir menu" aria-expanded="false" aria-controls="navDrawer"><i class="bi bi-list text-2xl" aria-hidden="true"></i></button>
     <a href="{% url 'home' %}" class="mr-auto shrink-0 lg:mr-4" aria-label="{{ site.brand_name }}, página inicial">{% include 'landing_page/partials/_marca.html' %}</a>
     <nav class="hidden items-center gap-6 lg:flex xl:gap-8" aria-label="Principal">
-      {% include 'landing_page/partials/_links.html' with classe='border-b-2 border-transparent py-1 text-[.95rem] font-medium text-ink/80 transition-colors hover:text-ink aria-[current=page]:border-gold-600 aria-[current=page]:text-ink' %}
+      {% include 'landing_page/partials/_links.html' with classe='border-b-2 border-transparent py-1 text-sm font-medium text-ink/80 transition-colors hover:text-ink aria-[current=page]:border-gold-600 aria-[current=page]:text-ink' %}
     </nav>
     <div class="ml-auto hidden w-full max-w-[290px] xl:block">{% include 'landing_page/partials/_busca.html' with id='busca-topo' %}</div>
     <div class="-mr-2 flex items-center lg:ml-auto xl:ml-0">
@@ -27,9 +27,9 @@
     <button type="button" id="drawerClose" class="op-icon-btn -mr-2" aria-label="Fechar menu"><i class="bi bi-x-lg text-lg" aria-hidden="true"></i></button>
   </div>
   <nav class="flex flex-col px-5 py-3" aria-label="Menu">
-    <a href="{% url 'home' %}" class="border-b border-ink/10 py-4 font-serif text-2xl">Início</a>
-    {% include 'landing_page/partials/_links.html' with classe='border-b border-ink/10 py-4 font-serif text-2xl' %}
-    <a href="{% url 'contact_us' %}" class="border-b border-ink/10 py-4 font-serif text-2xl">Contato</a>
+    <a href="{% url 'home' %}" class="border-b border-ink/10 py-4 font-serif text-t3">Início</a>
+    {% include 'landing_page/partials/_links.html' with classe='border-b border-ink/10 py-4 font-serif text-t3' %}
+    <a href="{% url 'contact_us' %}" class="border-b border-ink/10 py-4 font-serif text-t3">Contato</a>
     <a href="{% if user.is_authenticated %}{% url 'profile' %}{% else %}{% url 'login' %}{% endif %}" class="flex items-center gap-3 py-5 text-base font-medium"><i class="bi bi-person text-xl" aria-hidden="true"></i>{% if user.is_authenticated %}Minha conta{% else %}Entrar ou criar conta{% endif %}</a>
     {% if user.is_staff %}<a href="{% url 'painel:inicio' %}" class="flex items-center gap-3 pb-5 text-base font-medium"><i class="bi bi-gear text-xl" aria-hidden="true"></i>Painel da loja</a>{% endif %}
   </nav>

@@ -5,7 +5,7 @@
     {% for d in depoimentos %}
     <li class="flex w-[82vw] shrink-0 snap-center flex-col border-t border-ink/20 pt-6 md:w-auto">
       <p class="text-gold-600" role="img" aria-label="Nota {{ d.rating }} de 5">{% for i in '12345' %}<i class="bi {% if forloop.counter <= d.rating %}bi-star-fill{% else %}bi-star{% endif %} mr-0.5" aria-hidden="true"></i>{% endfor %}</p>
-      <blockquote class="mt-4 flex-1 font-serif text-[1.35rem] leading-snug text-ink">{{ d.text }}</blockquote>
+      <blockquote class="mt-4 flex-1 font-serif text-t3 leading-snug text-ink">{{ d.text }}</blockquote>
       <p class="mt-5 text-ink"><span class="font-medium">{{ d.name }}</span>{% if d.city %}<span class="text-ink/65">, {{ d.city }}</span>{% endif %}</p>
     </li>
     {% endfor %}

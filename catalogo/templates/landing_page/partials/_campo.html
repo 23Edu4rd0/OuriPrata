@@ -1,7 +1,7 @@
 {% comment %}Um campo de formulário com rótulo, ajuda e erros ligados a ele.{% endcomment %}
 {% if campo.is_hidden %}{{ campo }}
 {% elif campo.field.widget.input_type == 'checkbox' and not campo.field.choices %}
-<div class="{{ classe }}"><label class="flex cursor-pointer items-start gap-3 text-ink">{{ campo }}<span class="text-[.95rem] leading-snug">{{ rotulo|default:campo.label }}{% if campo.help_text %}<span class="op-help block">{{ campo.help_text }}</span>{% endif %}</span></label>{% for e in campo.errors %}<p class="op-error">{{ e }}</p>{% endfor %}</div>
+<div class="{{ classe }}"><label class="flex cursor-pointer items-start gap-3 text-ink">{{ campo }}<span class="text-sm leading-snug">{{ rotulo|default:campo.label }}{% if campo.help_text %}<span class="op-help block">{{ campo.help_text }}</span>{% endif %}</span></label>{% for e in campo.errors %}<p class="op-error">{{ e }}</p>{% endfor %}</div>
 {% elif campo.field.widget.input_type == 'radio' or campo.field.widget.input_type == 'checkbox' %}
 <fieldset class="{{ classe }}"><legend class="op-label">{{ rotulo|default:campo.label }}</legend>
   <div class="flex flex-wrap gap-2">{% for o in campo %}<label class="op-chip has-[:checked]:border-gold-700 has-[:checked]:bg-gold-50">{{ o.tag }}<span>{{ o.choice_label }}</span></label>{% endfor %}</div>

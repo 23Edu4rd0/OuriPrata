@@ -44,7 +44,7 @@
     const el = document.createElement('div');
     el.id = 'opAviso';
     el.setAttribute('role', 'status');
-    el.className = 'fixed inset-x-4 bottom-24 z-[80] mx-auto flex max-w-md animate-surge items-center justify-between gap-4 rounded-2xl bg-ink px-5 py-4 text-white shadow-soft md:bottom-8';
+    el.className = 'fixed inset-x-4 bottom-24 z-[80] mx-auto flex max-w-md animate-surge items-center justify-between gap-4 rounded-painel bg-ink px-5 py-4 text-white shadow-soft md:bottom-8';
     el.innerHTML = `<span>${OP.esc(texto)}</span>${link ? `<a class="shrink-0 font-medium underline underline-offset-4" href="${OP.esc(link.url)}">${OP.esc(link.texto)}</a>` : ''}`;
     document.body.append(el);
     setTimeout(() => el.remove(), 5000);

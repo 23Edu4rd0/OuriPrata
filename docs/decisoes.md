@@ -57,3 +57,8 @@ para a busca textual do Postgres.
 Com chave da Anthropic, usa Claude com ferramentas que consultam só dados
 públicos da loja. Sem chave, responde com a busca e as perguntas frequentes. Não
 tem acesso a pedidos nem a clientes, então não há o que vazar por ele.
+
+## Visual
+
+As decisões de cor, letra, espaço e forma, com os sites comparados, estão em
+`DESIGN.md`.

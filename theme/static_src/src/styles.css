@@ -43,17 +43,16 @@
   .op-container { @apply mx-auto w-full max-w-[1320px] px-4 sm:px-6 lg:px-10; }
   .op-section { @apply py-14 md:py-20; }
 
-  .op-h1 { @apply font-serif text-[2.35rem] font-medium leading-[1.08] tracking-[-.01em] md:text-5xl; }
-  .op-h2 { @apply font-serif text-[2rem] font-medium leading-[1.12] tracking-[-.01em] md:text-[2.6rem]; }
-  .op-h3 { @apply font-serif text-2xl font-medium leading-tight; }
+  .op-h1 { @apply font-serif text-t1 font-medium tracking-[-.01em]; }
+  .op-h2 { @apply font-serif text-t2 font-medium tracking-[-.01em]; }
+  .op-h3 { @apply font-serif text-t3 font-medium; }
   .op-lead { @apply max-w-[60ch] text-base leading-relaxed text-ink/75 md:text-lg; }
 
   .op-btn {
-    @apply inline-flex min-h-[48px] cursor-pointer items-center justify-center gap-2 rounded-full border border-transparent px-7 py-2.5 text-center text-[.95rem] font-medium leading-tight transition-colors duration-200;
+    @apply inline-flex min-h-[48px] cursor-pointer items-center justify-center gap-2 rounded-controle border border-transparent px-7 py-2.5 text-center text-sm font-medium leading-tight transition-colors duration-200;
   }
   .op-btn:disabled { @apply cursor-not-allowed opacity-45; }
-  .op-btn--primary { @apply bg-gold-700 text-white hover:bg-ink; }
-  .op-btn--dark { @apply bg-ink text-white hover:bg-gold-700; }
+  .op-btn--primary, .op-btn--dark { @apply bg-ink text-white hover:bg-gold-700; }
   .op-btn--light { @apply bg-white text-ink hover:bg-gold-100; }
   .op-btn--ghost { @apply border-ink/25 bg-transparent text-ink hover:border-ink hover:bg-ink hover:text-white; }
   .op-btn--danger { @apply border-red-300 bg-white text-red-800 hover:border-red-700 hover:bg-red-700 hover:text-white; }
@@ -61,27 +60,27 @@
 
   .op-link { @apply font-medium text-gold-700 underline decoration-gold-300 underline-offset-4 transition-colors hover:text-ink hover:decoration-ink; }
   .op-icon-btn { @apply relative inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-xl text-ink transition-colors hover:bg-ink/5; }
-  .op-count { @apply absolute right-0.5 top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-gold-700 px-1 text-[11px] font-semibold leading-none text-white; }
+  .op-count { @apply absolute right-0.5 top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-gold-700 px-1 text-xs font-semibold leading-none text-white; }
 
-  .op-panel { @apply rounded-2xl border border-ink/10 bg-white p-5 md:p-7; }
-  .op-badge { @apply inline-flex items-center gap-1 rounded-full bg-ink/[.06] px-2.5 py-1 text-xs font-medium leading-none text-ink/80; }
+  .op-panel { @apply rounded-painel border border-ink/10 bg-white p-5 md:p-7; }
+  .op-badge { @apply inline-flex items-center gap-1 rounded-controle bg-ink/[.06] px-2.5 py-1 text-xs font-medium leading-none text-ink/80; }
   .op-badge--ok { @apply bg-emerald-100 text-emerald-900; }
   .op-badge--warn { @apply bg-amber-100 text-amber-900; }
   .op-badge--bad { @apply bg-red-100 text-red-900; }
   .op-badge--gold { @apply bg-gold-100 text-gold-700; }
 
-  .op-alert { @apply flex gap-3 rounded-xl border border-ink/10 bg-cream-100 p-4 text-sm leading-relaxed text-ink; }
+  .op-alert { @apply flex gap-3 rounded-controle border border-ink/10 bg-cream-100 p-4 text-sm leading-relaxed text-ink; }
   .op-alert--warn { @apply border-amber-300 bg-amber-50 text-amber-950; }
   .op-alert--bad { @apply border-red-300 bg-red-50 text-red-950; }
   .op-alert--ok { @apply border-emerald-300 bg-emerald-50 text-emerald-950; }
 
   .op-label { @apply mb-1.5 block text-sm font-medium text-ink; }
-  .op-help { @apply mt-1.5 text-[.8rem] leading-snug text-ink/65; }
+  .op-help { @apply mt-1.5 text-xs text-ink/65; }
   .op-error { @apply mt-1.5 text-sm font-medium text-red-800; }
 
   /* Campos: 16px evita o zoom automático do Safari no iPhone */
   .op-field {
-    @apply min-h-[48px] rounded-xl border border-ink/25 bg-white px-4 py-2.5 text-base text-ink transition-colors placeholder:text-ink/45 hover:border-ink/45 focus:border-gold-600 focus:outline-none focus:ring-2 focus:ring-gold-600/30;
+    @apply min-h-[48px] rounded-controle border border-ink/25 bg-white px-4 py-2.5 text-base text-ink transition-colors placeholder:text-ink/45 hover:border-ink/45 focus:border-gold-600 focus:outline-none focus:ring-2 focus:ring-gold-600/30;
   }
   .op-field--block { @apply w-full; }
   textarea.op-field { @apply min-h-[7rem] resize-y; }
@@ -94,16 +93,16 @@
   }
   input[type='color'].op-field { @apply h-12 w-24 cursor-pointer p-1.5; }
   input[type='file']:not(.sr-only) { @apply w-full cursor-pointer text-sm text-ink/80; }
-  input[type='file']::file-selector-button { @apply mr-3 cursor-pointer rounded-full border border-solid border-ink/25 bg-white px-4 py-2 text-sm font-medium text-ink hover:border-ink; }
+  input[type='file']::file-selector-button { @apply mr-3 cursor-pointer rounded-controle border border-solid border-ink/25 bg-white px-4 py-2 text-sm font-medium text-ink hover:border-ink; }
 
   /* Textos escritos no painel */
   .op-prose { @apply text-base leading-[1.75] text-ink/80; }
   .op-prose > * + * { @apply mt-5; }
-  .op-prose h2 { @apply mt-10 font-serif text-[1.7rem] font-medium leading-tight text-ink; }
+  .op-prose h2 { @apply mt-10 font-serif text-t3 font-medium text-ink; }
   .op-prose ul { @apply list-disc space-y-2 pl-5 marker:text-gold-600; }
   .op-prose strong { @apply font-semibold text-ink; }
 
-  .op-chip { @apply inline-flex min-h-[40px] shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-ink/20 bg-white px-4 text-sm font-medium text-ink transition-colors hover:border-ink; }
+  .op-chip { @apply inline-flex min-h-[40px] shrink-0 cursor-pointer items-center gap-1.5 rounded-controle border border-ink/20 bg-white px-4 text-sm font-medium text-ink transition-colors hover:border-ink; }
   .op-chip--on { @apply border-ink bg-ink text-white; }
 
   .op-trilho { scrollbar-width: none; }

@@ -1,5 +1,5 @@
 {% load static %}
 <section class="op-section"><div class="op-container grid items-center gap-8 md:grid-cols-2 lg:gap-16">
-  <img src="{% static 'assets/landing_page/cat-aneis.webp' %}" alt="" loading="lazy" class="aspect-[5/4] w-full rounded-2xl object-cover">
+  <img src="{% static 'assets/landing_page/cat-aneis.webp' %}" alt="" loading="lazy" class="aspect-[5/4] w-full rounded-painel object-cover">
   <div><h2 class="op-h2">{{ secao.title|default:'Uma joia criada para você' }}</h2><p class="op-lead mt-4">{{ secao.subtitle }}</p><a href="{% url 'consulta_personalizada' %}" class="op-btn op-btn--primary mt-7">Contar minha ideia</a></div>
 </div></section>

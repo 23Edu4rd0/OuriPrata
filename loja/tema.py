@@ -20,6 +20,10 @@ PALETAS = {
     'esmeralda': ('Esmeralda', '#2f7a5c', '#13231c', ['#f7faf8', '#edf3ef', '#dde8e1', '#c8d9cf']),
 }
 
+# Neutro frio da marca (Ouri*Prata*), igual em todas as paletas: faixas e fundo
+# das fotos.
+PRATA = {100: '#eef0f2', 200: '#dde1e5'}
+
 HEX = re.compile(r'^#[0-9a-fA-F]{6}$')
 
 
@@ -67,6 +71,7 @@ def variaveis_css(paleta, destaque='', fonte='cormorant'):
     }
     linhas = [f'--gold-{k}:{" ".join(map(str, v))}' for k, v in tons.items()]
     linhas += [f'--cream-{k}:{" ".join(map(str, _rgb(v)))}' for k, v in zip((50, 100, 200, 300), fundos)]
+    linhas += [f'--prata-{k}:{" ".join(map(str, _rgb(v)))}' for k, v in PRATA.items()]
     linhas.append(f'--ink:{" ".join(map(str, _rgb(tinta)))}')
     linhas.append(f'--font-titulo:{FONTES.get(fonte, FONTES["cormorant"])[1]}')
     return ';'.join(linhas)

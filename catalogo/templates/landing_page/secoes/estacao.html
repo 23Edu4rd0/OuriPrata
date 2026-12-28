@@ -1,7 +1,7 @@
 {% if season_collection and season_products %}
 <section class="op-section"><div class="op-container">
   <div class="mb-10 grid items-center gap-8 {% if season_collection.image %}md:grid-cols-2 lg:gap-16{% endif %}">
-    {% if season_collection.image %}<img src="{{ season_collection.image.url }}" alt="" loading="lazy" class="aspect-[5/4] w-full rounded-2xl object-cover">{% endif %}
+    {% if season_collection.image %}<img src="{{ season_collection.image.url }}" alt="" loading="lazy" class="aspect-[5/4] w-full rounded-painel object-cover">{% endif %}
     <div><p class="font-medium text-gold-700">{{ season_collection.season_label|default:secao.title }}</p><h2 class="op-h2 mt-2">{{ season_collection.name }}</h2>
       {% if season_collection.description %}<p class="op-lead mt-4">{{ season_collection.description }}</p>{% endif %}
       <a href="{{ season_collection.get_absolute_url }}" class="op-btn op-btn--ghost mt-6">Ver a coleção</a></div>

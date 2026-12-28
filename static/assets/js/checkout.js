@@ -23,7 +23,7 @@
       return;
     }
     caixa.innerHTML = c.shipping_options.map((o) => `
-      <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-ink/20 p-4 text-ink has-[:checked]:border-gold-700 has-[:checked]:bg-gold-50">
+      <label class="flex cursor-pointer items-center gap-3 rounded-controle border border-ink/20 p-4 text-ink has-[:checked]:border-gold-700 has-[:checked]:bg-gold-50">
         <input type="radio" name="shipping" value="${o.id}" data-retirada="${o.is_pickup ? 1 : ''}" ${o.id === c.shipping ? 'checked' : ''}>
         <span class="flex-1"><span class="font-medium">${OP.esc(o.name)}</span><span class="block text-sm text-ink/70">${OP.esc(o.days)}</span></span>
         <span class="font-medium">${Number(o.price) ? OP.brl(o.price) : 'Grátis'}</span></label>`).join('')
@@ -55,7 +55,7 @@
     const retirada = c.shipping_options.find((o) => o.id === c.shipping)?.is_pickup;
     $('endereco').hidden = Boolean(retirada);
     $('endereco').classList.toggle('grid', !retirada);
-    $('resumoLinhas').innerHTML = c.lines.map((l) => `<li class="flex gap-3 py-3 text-ink">${l.image ? `<img src="${OP.esc(l.image)}" alt="" class="h-14 w-14 rounded-lg object-cover">` : ''}<span class="flex-1 text-sm"><span class="font-medium">${OP.esc(l.name)}</span><span class="block text-ink/70">${l.quantity} un.${l.variant ? ` · tamanho ${OP.esc(l.variant)}` : ''}</span></span><span class="text-sm font-medium">${l.total === null ? '' : OP.brl(l.total)}</span></li>`).join('');
+    $('resumoLinhas').innerHTML = c.lines.map((l) => `<li class="flex gap-3 py-3 text-ink">${l.image ? `<img src="${OP.esc(l.image)}" alt="" class="h-14 w-14 rounded-controle object-cover">` : ''}<span class="flex-1 text-sm"><span class="font-medium">${OP.esc(l.name)}</span><span class="block text-ink/70">${l.quantity} un.${l.variant ? ` · tamanho ${OP.esc(l.variant)}` : ''}</span></span><span class="text-sm font-medium">${l.total === null ? '' : OP.brl(l.total)}</span></li>`).join('');
     OP.totais($('totais'), c, { frete: true });
     const problemas = c.lines.filter((l) => l.problem).map((l) => `${l.name}: ${l.problem}`);
     if (c.removed.length) problemas.push('Uma peça saiu do catálogo.');

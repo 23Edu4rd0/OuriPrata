@@ -24,7 +24,7 @@
   data-quote-url="{% url 'quote_cart' %}" data-suggest-url="{% url 'search_suggestions' %}"
   data-search-url="{% url 'search_products' %}" data-assistant-url="{% url 'assistant' %}">
   {% csrf_token %}
-  <a href="#conteudo" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-ink focus:px-5 focus:py-3 focus:text-white">Ir para o conteúdo</a>
+  <a href="#conteudo" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-controle focus:bg-ink focus:px-5 focus:py-3 focus:text-white">Ir para o conteúdo</a>
 
   {% block navbar %}{% include 'landing_page/partials/_navbar.html' %}{% endblock %}
   {% include 'landing_page/partials/_mensagens.html' %}

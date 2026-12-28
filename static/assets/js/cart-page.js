@@ -27,7 +27,7 @@
 
   const linhaHtml = (l) => `
     <li class="flex gap-4 py-5" data-slug="${OP.esc(l.slug)}" data-variant="${OP.esc(l.variant)}">
-      <a href="${OP.esc(l.url)}" class="h-24 w-24 shrink-0 overflow-hidden rounded-xl bg-cream-200 sm:h-28 sm:w-28" tabindex="-1" aria-hidden="true">${l.image ? `<img src="${OP.esc(l.image)}" alt="" class="h-full w-full object-cover">` : ''}</a>
+      <a href="${OP.esc(l.url)}" class="h-24 w-24 shrink-0 overflow-hidden rounded-controle bg-cream-200 sm:h-28 sm:w-28" tabindex="-1" aria-hidden="true">${l.image ? `<img src="${OP.esc(l.image)}" alt="" class="h-full w-full object-cover">` : ''}</a>
       <div class="flex min-w-0 flex-1 flex-col">
         <div class="flex justify-between gap-4 text-ink"><a href="${OP.esc(l.url)}" class="font-medium hover:text-gold-700">${OP.esc(l.name)}</a><span class="shrink-0 font-medium">${l.total === null ? 'Sob consulta' : OP.brl(l.total)}</span></div>
         ${l.variant ? `<p class="text-sm">Tamanho ${OP.esc(l.variant)}</p>` : ''}

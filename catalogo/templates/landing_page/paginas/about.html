@@ -4,7 +4,7 @@
 {% block meta_description %}{{ pagina.subtitle|default:site.meta_description }}{% endblock %}
 {% block content %}
 <div class="op-container grid gap-10 py-10 md:py-16 lg:grid-cols-2 lg:gap-20">
-  <img src="{% if pagina.image %}{{ pagina.image.url }}{% else %}{% static 'assets/landing_page/cat-aneis.webp' %}{% endif %}" alt="" class="aspect-[4/5] w-full rounded-2xl object-cover lg:sticky lg:top-28 lg:self-start">
-  <div class="lg:py-8"><h1 class="op-h1">{{ pagina.title }}</h1>{% if pagina.subtitle %}<p class="mt-4 font-serif text-2xl leading-snug text-gold-700">{{ pagina.subtitle }}</p>{% endif %}<div class="op-prose mt-8 max-w-[62ch]">{{ pagina.body|texto_rico }}</div><div class="mt-10 flex flex-wrap gap-3"><a href="{% url 'all_products' %}" class="op-btn op-btn--dark">Ver as joias</a><a href="{% url 'contact_us' %}" class="op-btn op-btn--ghost">Falar com a loja</a></div></div>
+  <img src="{% if pagina.image %}{{ pagina.image.url }}{% else %}{% static 'assets/landing_page/cat-aneis.webp' %}{% endif %}" alt="" class="aspect-[4/5] w-full rounded-painel object-cover lg:sticky lg:top-28 lg:self-start">
+  <div class="lg:py-8"><h1 class="op-h1">{{ pagina.title }}</h1>{% if pagina.subtitle %}<p class="mt-4 font-serif text-t3 leading-snug text-gold-700">{{ pagina.subtitle }}</p>{% endif %}<div class="op-prose mt-8 max-w-[62ch]">{{ pagina.body|texto_rico }}</div><div class="mt-10 flex flex-wrap gap-3"><a href="{% url 'all_products' %}" class="op-btn op-btn--dark">Ver as joias</a><a href="{% url 'contact_us' %}" class="op-btn op-btn--ghost">Falar com a loja</a></div></div>
 </div>
 {% endblock %}
