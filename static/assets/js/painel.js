@@ -37,6 +37,11 @@
     });
   });
 
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-remover-linha]');
+    if (b) { b.parentElement.remove(); alterado = true; }
+  });
+
   document.querySelectorAll('[data-ordenar]').forEach((lista) => {
     const numerar = () => [...lista.children].forEach((li, i) => { li.querySelector('[data-ordem] input').value = (i + 1) * 10; });
     lista.addEventListener('click', (e) => {

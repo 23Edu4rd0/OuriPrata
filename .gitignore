@@ -320,3 +320,10 @@ dist
 # Depois de alterar estilos: python manage.py tailwind build && git add -f o css
 !theme/static/css/dist/
 !theme/static/css/dist/styles.css
+
+# Versão em TypeScript
+node_modules/
+public/
+.wrangler/
+.dev.vars
+backup-*/
