@@ -1,0 +1,6 @@
+{% if new_arrivals %}
+<section class="op-section pt-0"><div class="op-container">
+  {% url 'all_products' as base %}{% with base|add:'?ordenar=recentes' as link %}{% include 'landing_page/partials/_cabecalho.html' with titulo=secao.title|default:'Lançamentos' texto=secao.subtitle rotulo='Ver lançamentos' %}{% endwith %}
+  {% include 'landing_page/partials/_carrossel.html' with products=new_arrivals %}
+</div></section>
+{% endif %}

@@ -1,0 +1,5 @@
+<article class="group relative flex min-h-[340px] flex-col justify-end overflow-hidden rounded-2xl bg-ink p-6 md:min-h-[440px] md:p-8">
+  {% if col.image %}<img src="{{ col.image.url }}" alt="" loading="lazy" class="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]">{% endif %}
+  <div class="absolute inset-0 bg-gradient-to-t from-ink/90 via-ink/25 to-transparent"></div>
+  <div class="relative"><h3 class="op-h2 text-white"><a href="{{ col.get_absolute_url }}">{{ col.name }}<span class="absolute -inset-8"></span></a></h3><p class="mt-1 text-white/80">{{ col.total }} peça{{ col.total|pluralize }}</p></div>
+</article>

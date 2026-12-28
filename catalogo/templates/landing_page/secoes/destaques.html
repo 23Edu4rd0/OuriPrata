@@ -1,0 +1,6 @@
+{% if featured_products %}
+<section class="op-section"><div class="op-container">
+  {% url 'all_products' as link %}{% include 'landing_page/partials/_cabecalho.html' with titulo=secao.title|default:'Peças em destaque' texto=secao.subtitle rotulo='Ver todas' %}
+  {% include 'landing_page/partials/_carrossel.html' with products=featured_products %}
+</div></section>
+{% endif %}

@@ -12,6 +12,7 @@ Qual módulo é usado vem de DJANGO_ENV (veja config/environment.py).
 import os
 from pathlib import Path
 
+from django.utils.csp import CSP
 from dotenv import load_dotenv
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -50,39 +51,39 @@ if RAILWAY_PUBLIC_DOMAIN:
 INSTALLED_APPS = [
     'catalogo.apps.CatalogoConfig',
     'accounts.apps.AccountsConfig',
+    'loja.apps.LojaConfig',
+    'painel.apps.PainelConfig',
+    'assistente.apps.AssistenteConfig',
     'theme',
-    'jazzmin',
     'tailwind',
-    'colorfield',
+    'django_otp',
+    'django_otp.plugins.otp_totp',
+    'django_otp.plugins.otp_static',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'django.contrib.humanize',
+    'django.contrib.sitemaps',
+    'django.forms',
 ]
 
 TAILWIND_APP_NAME = 'theme'
 
-JAZZMIN_SETTINGS = {
-    'theme': 'cyborg',
-    'site_title': 'Administração do OuriPrata',
-    'site_header': 'OuriPrata Admin',
-    'welcome_sign': 'Bem-vindo ao Painel do OuriPrata',
-    'copyright': 'OuriPrata © 2025',
-    'show_sidebar': True,
-    'navigation_expanded': True,
-}
-
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'django.middleware.csp.ContentSecurityPolicyMiddleware',
     'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
+    'django_otp.middleware.OTPMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'loja.middleware.SegurancaMiddleware',
 ]
 
 ROOT_URLCONF = 'config.urls'
@@ -100,10 +101,15 @@ TEMPLATES = [
                 'django.contrib.messages.context_processors.messages',
                 'django.template.context_processors.media',
                 'django.template.context_processors.static',
+                'django.template.context_processors.csp',
+                'loja.context_processors.loja',
             ],
         },
     },
 ]
+
+# Permite ao painel ter seus próprios templates de campo (prévia da foto).
+FORM_RENDERER = 'django.forms.renderers.TemplatesSetting'
 
 WSGI_APPLICATION = 'config.wsgi.application'
 
@@ -122,6 +128,7 @@ AUTH_PASSWORD_VALIDATORS = [
     },
     {
         'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator',
+        'OPTIONS': {'min_length': 10},
     },
     {
         'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator',
@@ -167,6 +174,55 @@ LOGOUT_REDIRECT_URL = 'home'
 CSRF_TRUSTED_ORIGINS = env_list('CSRF_TRUSTED_ORIGINS')
 if RAILWAY_PUBLIC_DOMAIN:
     CSRF_TRUSTED_ORIGINS.append(f'https://{RAILWAY_PUBLIC_DOMAIN}')
+
+# --- Segurança comum aos dois ambientes -------------------------------------
+
+# Endereço público do site, usado em links de e-mail e avisos de pagamento.
+# Não usamos o cabeçalho Host para isso: ele é escolhido por quem faz a
+# requisição, e um "esqueci a senha" forjado levaria a vítima a outro site.
+SITE_URL = os.getenv('SITE_URL', '').strip().rstrip('/') or (
+    f'https://{RAILWAY_PUBLIC_DOMAIN}' if RAILWAY_PUBLIC_DOMAIN else ''
+)
+
+# Chave dos segredos guardados no banco (loja/cripto.py). Vazia = derivada da
+# SECRET_KEY. Definir separada permite trocar a SECRET_KEY sem perdê-los.
+FIELD_ENCRYPTION_KEY = os.getenv('FIELD_ENCRYPTION_KEY', '').strip()
+
+# Cabeçalho em que o proxy de confiança informa o IP do visitante.
+CLIENT_IP_HEADER = os.getenv('CLIENT_IP_HEADER', 'REMOTE_ADDR')
+
+# Só roda script do próprio site e com o nonce da página: mesmo que alguém
+# consiga injetar HTML, o navegador se recusa a executar.
+SECURE_CSP = {
+    'default-src': [CSP.SELF],
+    'script-src': [CSP.SELF, CSP.NONCE],
+    # Atributos style="..." são usados em alguns componentes.
+    'style-src': [CSP.SELF, CSP.UNSAFE_INLINE],
+    # blob: e data: atendem o provador virtual (foto que não sai do aparelho).
+    'img-src': [CSP.SELF, 'data:', 'blob:'],
+    'media-src': [CSP.SELF, 'blob:'],
+    'font-src': [CSP.SELF],
+    # ViaCEP preenche a rua a partir do CEP na finalização da compra.
+    'connect-src': [CSP.SELF, 'https://viacep.com.br'],
+    'object-src': [CSP.NONE],
+    'base-uri': [CSP.SELF],
+    'form-action': [CSP.SELF, 'https://*.mercadopago.com.br', 'https://*.mercadopago.com'],
+    'frame-ancestors': [CSP.NONE],
+}
+X_FRAME_OPTIONS = 'DENY'
+SECURE_CONTENT_TYPE_NOSNIFF = True
+SECURE_REFERRER_POLICY = 'strict-origin-when-cross-origin'
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = 'Lax'
+CSRF_COOKIE_SAMESITE = 'Lax'
+PASSWORD_RESET_TIMEOUT = 60 * 60 * 2
+
+OTP_TOTP_ISSUER = 'Painel da loja'
+OTP_LOGIN_URL = 'login'
+
+# As credenciais de e-mail são cadastradas no painel.
+EMAIL_BACKEND = 'loja.emails.PainelEmailBackend'
+DEFAULT_FROM_EMAIL = 'loja@localhost'
 
 # Logging: o Railway captura o stdout/stderr do container, então basta escrever
 # no console para os logs aparecerem no painel.

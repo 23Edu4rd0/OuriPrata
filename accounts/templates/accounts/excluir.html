@@ -1,0 +1,3 @@
+{% extends 'accounts/_caixa.html' %}
+{% block titulo %}Excluir conta{% endblock %}
+{% block caixa %}{% if abertos %}<div class="op-alert op-alert--warn"><span>Você tem um pedido em andamento. A conta pode ser excluída depois que ele for concluído.</span></div>{% else %}<p>Seus dados, favoritos e avaliações serão apagados e isso não pode ser desfeito. Registros de pedidos concluídos são mantidos pelo prazo exigido em lei.</p><form method="post" class="op-panel mt-6 space-y-5">{% csrf_token %}{% include 'landing_page/partials/_campo.html' with campo=form.senha %}<button class="op-btn op-btn--danger w-full">Excluir minha conta</button></form>{% endif %}<p class="mt-6 text-center"><a class="op-link" href="{% url 'profile' %}">Voltar</a></p>{% endblock %}

@@ -33,7 +33,7 @@ INSTALLED_APPS += ['django_browser_reload']  # noqa: F405
 # ambiente de desenvolvimento não mascara problemas de ordem.
 MIDDLEWARE = MIDDLEWARE[:]  # noqa: F405
 MIDDLEWARE.insert(
-    MIDDLEWARE.index('django.middleware.security.SecurityMiddleware') + 1,
+    MIDDLEWARE.index('django.middleware.security.SecurityMiddleware') + 2,
     'django_browser_reload.middleware.BrowserReloadMiddleware',
 )
 
@@ -70,6 +70,8 @@ CSRF_TRUSTED_ORIGINS += [  # noqa: F405
     'http://127.0.0.1',
     'http://127.0.0.1:8000',
 ]
+
+SITE_URL = SITE_URL or 'http://localhost:8000'  # noqa: F405
 
 # E-mails de recuperação de senha e afins aparecem no terminal em vez de
 # exigirem um servidor SMTP configurado.

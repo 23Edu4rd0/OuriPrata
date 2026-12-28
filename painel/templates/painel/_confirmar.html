@@ -1,0 +1,2 @@
+<section class="op-panel border-gold-600/50 bg-gold-50"><h2 class="op-h3">Confirme que é você</h2><p class="mt-1 text-sm">Pedimos a senha de novo porque esta mudança é sensível. Ela fica no histórico e os donos recebem um aviso por e-mail.</p>
+<div class="mt-5 grid gap-5 sm:grid-cols-2">{% include 'landing_page/partials/_campo.html' with campo=form.senha_atual %}{% if form.codigo %}{% include 'landing_page/partials/_campo.html' with campo=form.codigo %}{% endif %}</div></section>

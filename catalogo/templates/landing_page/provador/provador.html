@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% load static loja %}
+{% block title %}Provador virtual — {{ site.brand_name }}{% endblock %}
+{% block meta_description %}Veja anéis, brincos e colares na sua foto ou em um dos nossos modelos, direto no navegador.{% endblock %}
+{% block flutuantes %}{% endblock %}
+{% block content %}
+{% include 'landing_page/partials/_titulo_pagina.html' with titulo='Provador virtual' texto='Escolha uma peça e veja no modelo ou em uma foto sua. Arraste para posicionar.' %}
+<div class="op-container pb-20">
+{% if pecas %}
+<div class="grid gap-8 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:gap-12" id="provador" data-busto="{% static 'assets/provador/busto.svg' %}" data-mao="{% static 'assets/provador/mao.svg' %}" data-selecionada="{{ selecionada }}">
+  <div class="lg:sticky lg:top-28 lg:self-start">
+    <div class="relative mx-auto aspect-[4/5] max-h-[72vh] w-full overflow-hidden rounded-3xl bg-cream-200">
+      <canvas id="tela" class="h-full w-full cursor-grab touch-none active:cursor-grabbing" tabindex="0" role="img" aria-label="Área do provador. Use as setas para mover a peça, mais e menos para o tamanho e colchetes para girar."></canvas>
+      <video id="video" hidden playsinline muted class="absolute inset-0 h-full w-full -scale-x-100 object-cover"></video>
+      <div id="controleCamera" hidden class="absolute inset-x-0 bottom-0 flex justify-center gap-3 bg-gradient-to-t from-ink/80 to-transparent p-5"><button type="button" id="tirarFoto" class="op-btn op-btn--light"><i class="bi bi-camera" aria-hidden="true"></i>Tirar foto</button><button type="button" id="fecharCamera" class="op-btn border-white/60 text-white hover:bg-white hover:text-ink">Cancelar</button></div>
+    </div>
+    <p class="mt-3 flex items-start gap-2 text-sm"><i class="bi bi-lock mt-0.5" aria-hidden="true"></i>A foto fica só no seu aparelho. Nada é enviado para nós.</p>
+  </div>
+  <div class="space-y-8">
+    <section><h2 class="op-h3 mb-3">Onde provar</h2><div class="flex flex-wrap gap-2"><button type="button" class="op-chip" id="usarModelo" aria-pressed="true"><i class="bi bi-person" aria-hidden="true"></i>Modelo</button><button type="button" class="op-chip" id="abrirCamera"><i class="bi bi-camera" aria-hidden="true"></i>Câmera</button><label class="op-chip"><i class="bi bi-image" aria-hidden="true"></i>Enviar foto<input type="file" id="arquivo" accept="image/*" class="sr-only"></label></div>
+      <fieldset id="tons" class="mt-4"><legend class="op-label">Tom de pele do modelo</legend><div class="flex flex-wrap gap-2.5">{% for h, n in tons %}<label class="cursor-pointer"><input type="radio" name="tom" value="{{ h }}" class="peer sr-only" {% if forloop.counter == 3 %}checked{% endif %}><span class="block h-10 w-10 rounded-full border-2 border-white ring-1 ring-ink/25 peer-checked:ring-[3px] peer-checked:ring-ink peer-focus-visible:ring-[3px] peer-focus-visible:ring-gold-600" style="background:{{ h }}"></span><span class="sr-only">{{ n }}</span></label>{% endfor %}</div></fieldset><p id="provadorAviso" role="status" class="mt-3 text-sm font-medium text-ink"></p></section>
+    <section><h2 class="op-h3 mb-3">Peça</h2><div class="mb-4 flex flex-wrap gap-2" id="tipos"></div><div id="pecas" class="grid items-start max-h-[420px] grid-cols-3 gap-3 overflow-y-auto p-1 sm:grid-cols-4">
+      {% for p in pecas %}<button type="button" class="group text-left" data-peca="{{ p.slug }}" data-tipo="{{ p.try_on_type }}" data-imagem="{% if p.try_on_image %}{{ p.try_on_image.url }}{% else %}{{ p.image.url }}{% endif %}" data-recortada="{% if p.try_on_image %}1{% endif %}" data-nome="{{ p.name }}" data-url="{{ p.get_absolute_url }}" data-preco="{% if precos_visiveis %}{{ p.current_price|brl|default:'Sob consulta' }}{% else %}Sob consulta{% endif %}" aria-pressed="false"><span class="block aspect-square overflow-hidden rounded-xl border-2 border-transparent bg-cream-200 group-aria-pressed:border-ink"><img src="{% if p.image %}{{ p.image.url }}{% else %}{{ p.try_on_image.url }}{% endif %}" alt="" loading="lazy" class="h-full w-full object-cover"></span><span class="mt-1.5 line-clamp-2 text-xs leading-snug text-ink">{{ p.name }}</span></button>{% endfor %}</div></section>
+    <section class="op-panel"><h2 class="op-h3">Ajustes</h2><div class="mt-4 space-y-4"><label class="block"><span class="op-label">Tamanho</span><input type="range" id="escala" min="4" max="90" step="0.5" class="w-full accent-gold-700"></label><label class="block"><span class="op-label">Rotação</span><input type="range" id="rotacao" min="-180" max="180" class="w-full accent-gold-700"></label><label class="block"><span class="op-label">Parte visível</span><select id="parte" class="op-field op-field--block"><option value="">Peça inteira</option><option value="baixo">Só a metade de baixo</option><option value="cima">Só a metade de cima</option></select><span class="op-help block">Em anéis e pulseiras, esconda a metade que ficaria atrás do dedo ou do pulso.</span></label></div><div class="mt-5 flex flex-wrap gap-2"><button type="button" id="recentrar" class="op-btn op-btn--ghost op-btn--sm">Voltar à posição inicial</button><button type="button" id="baixar" class="op-btn op-btn--ghost op-btn--sm"><i class="bi bi-download" aria-hidden="true"></i>Salvar imagem</button></div></section>
+    <div id="pecaAtual" hidden class="flex flex-wrap items-center justify-between gap-4 border-t border-ink/15 pt-6"><div><p id="pecaNome" class="font-medium text-ink"></p><p id="pecaPreco" class="text-ink/75"></p></div><a id="pecaLink" class="op-btn op-btn--primary">Ver a peça</a></div>
+    <p class="text-sm text-ink/70">É uma simulação: tamanho e caimento reais podem variar. Confira as medidas na página da peça.</p>
+  </div>
+</div>
+{% else %}<div class="rounded-2xl bg-cream-100 px-6 py-12"><h2 class="op-h3">O provador está sendo preparado</h2><p class="mt-2">Em breve você vai poder ver nossas peças em você.</p><a href="{% url 'all_products' %}" class="op-btn op-btn--dark mt-6">Ver as joias</a></div>{% endif %}
+</div>
+{% endblock %}
+{% block extra_js %}{% if pecas %}<script src="{% static 'assets/js/provador.js' %}" defer></script>{% endif %}{% endblock %}

@@ -1,0 +1,29 @@
+<div class="fixed bottom-4 right-4 z-30 flex flex-col items-end gap-3 md:bottom-6 md:right-6">
+  {% if site.assistant_active %}
+  <button type="button" id="assistantToggle" class="flex h-14 min-w-14 items-center justify-center gap-2 rounded-full bg-ink md:px-5 text-[.95rem] font-medium text-white shadow-soft transition-colors hover:bg-gold-700" aria-haspopup="dialog">
+    <i class="bi bi-chat-dots text-xl" aria-hidden="true"></i><span class="sr-only md:not-sr-only">Ajuda</span>
+  </button>
+  {% elif site.whatsapp_url %}
+  <a href="{{ site.whatsapp_url }}" target="_blank" rel="noopener" class="flex h-14 w-14 items-center justify-center rounded-full bg-[#128C4A] text-2xl text-white shadow-soft" aria-label="Fale conosco no WhatsApp"><i class="bi bi-whatsapp" aria-hidden="true"></i></a>
+  {% endif %}
+</div>
+{% if site.assistant_active %}
+<section id="assistantPanel" hidden role="dialog" aria-labelledby="assistantTitle" class="fixed inset-x-0 bottom-0 z-[60] flex h-[85dvh] flex-col overflow-hidden rounded-t-3xl border border-ink/10 bg-cream-50 shadow-soft sm:inset-x-auto sm:bottom-6 sm:right-6 sm:h-[600px] sm:max-h-[calc(100dvh-3rem)] sm:w-[400px] sm:rounded-3xl">
+  <header class="flex items-center gap-3 bg-ink py-3 pl-5 pr-3 text-white">
+    <div class="flex-1"><h2 id="assistantTitle" class="font-serif text-2xl font-medium leading-none text-white">{{ site.assistant_name }}</h2><p class="mt-1 text-xs text-white/75">Assistente automática da {{ site.brand_name }}</p></div>
+    <button type="button" id="assistantClose" class="flex h-11 w-11 items-center justify-center rounded-full hover:bg-white/10" aria-label="Fechar conversa"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+  </header>
+  <div id="assistantLog" class="flex-1 space-y-4 overflow-y-auto p-4" role="log" aria-live="polite" data-greeting="{{ site.assistant_greeting }}"></div>
+  <div id="assistantHints" class="op-trilho flex gap-2 overflow-x-auto px-4 pb-3">
+    {% if precos_visiveis %}<button type="button" class="op-chip" data-pergunta="Tem algum cupom ou promoção?">Cupons e promoções</button>{% endif %}
+    <button type="button" class="op-chip" data-pergunta="Quero ajuda para escolher um presente">Escolher presente</button>
+    <button type="button" class="op-chip" data-pergunta="Como descubro o tamanho do meu anel?">Tamanho do anel</button>
+  </div>
+  <form id="assistantForm" class="flex gap-2 border-t border-ink/10 bg-white p-3">
+    <label for="assistantInput" class="sr-only">Sua pergunta</label>
+    <input id="assistantInput" type="text" maxlength="500" autocomplete="off" placeholder="Escreva sua pergunta" class="op-field min-w-0 flex-1 rounded-full">
+    <button type="submit" class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gold-700 text-white hover:bg-ink disabled:opacity-45" aria-label="Enviar"><i class="bi bi-arrow-up text-xl" aria-hidden="true"></i></button>
+  </form>
+  <p class="bg-white px-4 pb-3 text-xs text-ink/65">Pode errar. Não envie dados pessoais.{% if site.whatsapp_url %} Prefere uma pessoa? <a class="op-link" href="{{ site.whatsapp_url }}" target="_blank" rel="noopener">WhatsApp</a>{% endif %}</p>
+</section>
+{% endif %}

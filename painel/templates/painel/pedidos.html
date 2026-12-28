@@ -1,0 +1,10 @@
+{% extends 'painel/base.html' %}
+{% load loja %}
+{% block title %}Pedidos{% endblock %}{% block titulo %}Pedidos{% endblock %}
+{% block conteudo %}
+<form class="mb-4 flex gap-2" role="search"><label class="sr-only" for="q">Buscar</label><input id="q" name="q" value="{{ busca }}" placeholder="Número, nome ou e-mail" class="op-field min-w-0 flex-1"><button class="op-btn op-btn--ghost px-5">Buscar</button></form>
+<nav class="op-trilho mb-6 flex gap-2 overflow-x-auto" aria-label="Situação">{% for v, r in situacoes %}<a class="op-chip {% if situacao == v %}op-chip--on{% endif %}" href="?situacao={{ v }}">{{ r }}</a>{% endfor %}</nav>
+<div class="op-panel">{% if pagina %}<table class="op-tabela"><thead><tr><th>Pedido</th><th>Cliente</th><th>Data</th><th>Pagamento</th><th>Situação</th><th class="text-right">Total</th></tr></thead><tbody>
+{% for p in pagina %}<tr><td class="op-tabela__titulo"><a class="op-link" href="{% url 'painel:pedido' p.pk %}">{{ p.code }}</a></td><td data-rotulo="Cliente">{{ p.customer_name }}</td><td data-rotulo="Data">{{ p.created_at|date:'d/m/y H:i' }}</td><td data-rotulo="Pagamento">{% if p.payment_method == 'pix' %}Pix{% else %}Mercado Pago{% endif %}</td><td data-rotulo="Situação">{% include 'painel/_situacao.html' %}</td><td data-rotulo="Total" class="font-medium md:text-right">{{ p.total|brl }}</td></tr>{% endfor %}</tbody></table>
+{% else %}<p>{% if busca or situacao %}Nenhum pedido encontrado.{% else %}Os pedidos feitos no site aparecem aqui.{% endif %}</p>{% endif %}</div>{% include 'landing_page/partials/_paginacao.html' %}
+{% endblock %}

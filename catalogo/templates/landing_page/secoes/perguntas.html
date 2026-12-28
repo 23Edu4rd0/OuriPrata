@@ -1,0 +1,6 @@
+{% if perguntas %}
+<section class="op-section pt-0"><div class="op-container grid gap-6 lg:grid-cols-[1fr_2fr]">
+  <div><h2 class="op-h2">{{ secao.title|default:'Perguntas frequentes' }}</h2>{% if secao.subtitle %}<p class="mt-3">{{ secao.subtitle }}</p>{% endif %}<a href="{% url 'faq' %}" class="op-link mt-4 inline-block">Ver todas</a></div>
+  {% include 'landing_page/partials/_perguntas.html' %}
+</div></section>
+{% endif %}

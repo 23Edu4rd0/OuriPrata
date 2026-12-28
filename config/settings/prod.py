@@ -81,8 +81,10 @@ SECURE_HSTS_SECONDS = int(os.getenv('SECURE_HSTS_SECONDS', '3600'))
 SECURE_HSTS_INCLUDE_SUBDOMAINS = True
 SECURE_HSTS_PRELOAD = False
 
-SECURE_CONTENT_TYPE_NOSNIFF = True
-X_FRAME_OPTIONS = 'DENY'
+# O roteador do Railway informa o IP real do visitante neste cabeçalho e
+# sobrescreve o que o visitante mandar.
+if os.getenv('RAILWAY_ENVIRONMENT') and not os.getenv('CLIENT_IP_HEADER'):
+    CLIENT_IP_HEADER = 'HTTP_X_REAL_IP'
 
 # CSRF_TRUSTED_ORIGINS já vem do base.py com o domínio do Railway. Sem ele o
 # admin recusaria o POST de login com "CSRF verification failed".

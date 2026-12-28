@@ -1,0 +1,3 @@
+{% extends 'accounts/_caixa.html' %}
+{% block titulo %}Confira seu e-mail{% endblock %}
+{% block caixa %}<p>Se houver uma conta com esse endereço, o link chega em alguns minutos e vale por 2 horas. Olhe também o spam.</p>{% if site.whatsapp_url %}<p class="mt-4">Não chegou? <a class="op-link" href="{{ site.whatsapp_url }}" target="_blank" rel="noopener">Fale com a gente</a>.</p>{% endif %}{% endblock %}

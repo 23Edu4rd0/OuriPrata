@@ -1,0 +1,8 @@
+{% with u=request.resolver_match.url_name %}
+<a href="{% url 'all_products' %}" class="{{ classe }}" {% if u == 'all_products' %}aria-current="page"{% endif %}>Joias</a>
+<a href="{% url 'collection_list' %}" class="{{ classe }}" {% if u == 'collection_list' %}aria-current="page"{% endif %}>Coleções</a>
+{% if precos_visiveis %}<a href="{% url 'promotions' %}" class="{{ classe }}" {% if u == 'promotions' %}aria-current="page"{% endif %}>Promoções</a>{% endif %}
+{% if site.try_on_active %}<a href="{% url 'try_on' %}" class="{{ classe }}" {% if u == 'try_on' %}aria-current="page"{% endif %}>Provador</a>{% endif %}
+<a href="{% url 'consulta_personalizada' %}" class="{{ classe }}" {% if u == 'consulta_personalizada' %}aria-current="page"{% endif %}>Sob medida</a>
+<a href="{% url 'about_us' %}" class="{{ classe }}" {% if u == 'about_us' %}aria-current="page"{% endif %}>Sobre</a>
+{% endwith %}

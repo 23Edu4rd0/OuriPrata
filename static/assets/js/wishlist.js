@@ -1,110 +1,75 @@
-// Wishlist — localStorage para visitantes anônimos, sincronizado com o servidor quando logado
-const WISHLIST_KEY = 'ouriprata_wishlist';
+/* Favoritos: ficam no aparelho e, com a conta aberta, também no servidor. */
+(function () {
+  'use strict';
+  const CHAVE = 'op_wishlist';
+  const { userAuthenticated: logado, toggleWishlistUrl, syncWishlistUrl } = document.body.dataset;
+  const ler = () => {
+    const v = OP.ler(CHAVE, []);
+    // O formato antigo guardava objetos com nome, preço e foto.
+    return Array.isArray(v) ? [...new Set(v.map((i) => (typeof i === 'string' ? i : i?.slug)).filter(Boolean))] : [];
+  };
 
-function getCookie(name) {
-    const match = document.cookie.match(new RegExp('(^| )' + name + '=([^;]+)'));
-    return match ? decodeURIComponent(match[2]) : null;
-}
-
-function isAuthenticated() {
-    return document.body.dataset.userAuthenticated === '1';
-}
-
-function toggleWishlistOnServer(slug) {
-    const url = document.body.dataset.toggleWishlistUrl;
-    if (!url) return;
-    fetch(url, {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/x-www-form-urlencoded',
-            'X-CSRFToken': getCookie('csrftoken'),
-        },
-        body: `slug=${encodeURIComponent(slug)}`,
-    }).then(response => {
-        if (!response.ok) {
-            console.warn('[wishlist] server sync failed', response.status);
-        }
-    }).catch(err => {
-        console.warn('[wishlist] server sync error', err);
+  function pintar() {
+    const lista = ler();
+    OP.contador('[data-wishlist-count]', lista.length);
+    document.querySelectorAll('[data-wishlist-toggle]').forEach((b) => {
+      const ativo = lista.includes(b.dataset.slug);
+      b.setAttribute('aria-pressed', String(ativo));
+      b.querySelector('i').className = `bi ${ativo ? 'bi-heart-fill' : 'bi-heart'}`;
+      const rotulo = b.querySelector('[data-wishlist-label]');
+      if (rotulo) rotulo.textContent = ativo ? 'Nos seus favoritos' : 'Guardar nos favoritos';
     });
-}
+  }
 
-function getWishlist() {
-    try {
-        return JSON.parse(localStorage.getItem(WISHLIST_KEY)) || [];
-    } catch {
-        return [];
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-wishlist-toggle]');
+    if (!b) return;
+    e.preventDefault();
+    const { slug } = b.dataset;
+    const lista = ler();
+    const ativar = !lista.includes(slug);
+    OP.gravar(CHAVE, ativar ? [slug, ...lista] : lista.filter((s) => s !== slug));
+    pintar();
+    if (logado) {
+      const f = new FormData();
+      f.append('slug', slug);
+      f.append('active', ativar ? '1' : '0');
+      OP.post(toggleWishlistUrl, f).catch((erro) => OP.aviso(erro.message));
     }
-}
+    if (pagina && !ativar) { b.closest('article').remove(); vazio(); }
+  });
 
-function saveWishlist(items) {
-    localStorage.setItem(WISHLIST_KEY, JSON.stringify(items));
-    window.dispatchEvent(new CustomEvent('wishlist:changed', { detail: { items } }));
-    updateWishlistCount();
-}
-
-function isInWishlist(slug) {
-    return getWishlist().some(item => item.slug === slug);
-}
-
-function toggleWishlist(data) {
-    const items = getWishlist();
-    const idx = items.findIndex(item => item.slug === data.slug);
-    if (idx > -1) {
-        items.splice(idx, 1);
-    } else {
-        items.push(data);
+  // --- Página de favoritos --------------------------------------------------
+  const pagina = document.getElementById('favoritos');
+  const vazio = () => { document.getElementById('favoritosVazio').hidden = pagina.children.length > 0; };
+  async function carregar() {
+    if (!pagina) return;
+    const lista = ler();
+    if (lista.length) {
+      const r = await fetch(`${pagina.dataset.url}?slugs=${encodeURIComponent(lista.slice(0, 60).join(','))}`);
+      if (r.ok) pagina.innerHTML = await r.text();
     }
-    saveWishlist(items);
-    return idx === -1;
-}
+    vazio();
+    pintar();
+  }
 
-function updateWishlistCount() {
-    const count = getWishlist().length;
-    document.querySelectorAll('[data-wishlist-count]').forEach(el => {
-        el.textContent = count;
-        el.classList.toggle('hidden', count === 0);
-    });
-}
-
-function syncWishlistButtons() {
-    document.querySelectorAll('[data-wishlist-toggle]').forEach(btn => {
-        const active = isInWishlist(btn.dataset.slug);
-        btn.classList.toggle('is-active', active);
-        const icon = btn.querySelector('i');
-        if (icon) {
-            icon.classList.toggle('bi-heart', !active);
-            icon.classList.toggle('bi-heart-fill', active);
-        }
-    });
-}
-
-document.addEventListener('DOMContentLoaded', () => {
-    updateWishlistCount();
-    syncWishlistButtons();
-
-    document.body.addEventListener('click', (e) => {
-        const btn = e.target.closest('[data-wishlist-toggle]');
-        if (!btn) return;
-        e.preventDefault();
-        e.stopPropagation();
-
-        const data = {
-            slug: btn.dataset.slug,
-            name: btn.dataset.name,
-            image: btn.dataset.image || '',
-            price: btn.dataset.price || '',
-            url: btn.dataset.url,
-        };
-        const added = toggleWishlist(data);
-        syncWishlistButtons();
-
-        if (isAuthenticated()) {
-            toggleWishlistOnServer(data.slug);
-        }
-
-        if (typeof renderWishlistPage === 'function') {
-            renderWishlistPage();
-        }
-    });
-});
+  async function iniciar() {
+    pintar();
+    // Uma vez por sessão do navegador: junta o aparelho com a conta.
+    let feito = true;
+    try { feito = sessionStorage.getItem('op_sync') === '1'; } catch { /* sem sessão */ }
+    if (logado && !feito) {
+      const f = new FormData();
+      f.append('slugs', JSON.stringify(ler()));
+      try {
+        const d = await OP.post(syncWishlistUrl, f);
+        OP.gravar(CHAVE, d.slugs);
+        sessionStorage.setItem('op_sync', '1');
+      } catch { /* tenta de novo na próxima página */ }
+    }
+    if (!logado) { try { sessionStorage.removeItem('op_sync'); } catch { /* idem */ } }
+    pintar();
+    carregar();
+  }
+  iniciar();
+})();

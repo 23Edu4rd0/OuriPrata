@@ -1,95 +1,18 @@
 {% extends 'base.html' %}
-{% load static %}
-
-{% block title %}Atendimento — OuriPrata{% endblock %}
-{% block meta_description %}<meta name="description" content="Entre em contato com a OuriPrata. Atendimento exclusivo via WhatsApp, formulário ou em nosso ateliê.">{% endblock %}
-
+{% block title %}Contato — {{ site.brand_name }}{% endblock %}
 {% block content %}
-<main class="bg-cream-50 min-h-screen py-8 md:py-12">
-  <div class="max-w-6xl mx-auto px-6 lg:px-12">
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
-
-      <div class="lg:col-span-5 flex flex-col justify-center space-y-8">
-        <header>
-          <p class="font-serif italic text-[11px] tracking-[0.3em] text-gold-500 uppercase mb-4">Atendimento</p>
-          <h1 class="font-serif text-4xl md:text-5xl text-ink font-light tracking-wide leading-tight mb-6">
-            Como podemos <br class="hidden md:block">ajudar?
-          </h1>
-          <p class="text-[15px] leading-relaxed text-ink/70 font-light">
-            Seja para tirar dúvidas sobre uma joia, acompanhar um pedido ou conversar sobre um projeto especial, nosso ateliê está à sua disposição.
-          </p>
-        </header>
-
-        <div class="space-y-7">
-          <div class="flex items-start gap-4">
-            <i class="bi bi-whatsapp text-gold-400 text-xl mt-1"></i>
-            <div>
-              <h3 class="font-serif text-xl text-ink font-normal mb-2">WhatsApp</h3>
-              <p class="text-[15px] text-ink/80 font-light mb-1">(37) 99862-3061</p>
-              <p class="text-[13px] text-ink/50 font-light mb-3">Segunda a Sexta, das 8h às 17h</p>
-              <a href="https://wa.me/5537998623061?text=Olá!%20Gostaria%20de%20mais%20informações." target="_blank" rel="noopener" class="inline-block border-b border-gold-400 pb-0.5 text-[11px] tracking-[0.2em] uppercase text-ink hover:text-gold-500 hover:border-gold-500 transition-colors">
-                Iniciar Conversa
-              </a>
-            </div>
-          </div>
-
-          <div class="flex items-start gap-4">
-            <i class="bi bi-geo-alt text-gold-400 text-xl mt-1"></i>
-            <div>
-              <h3 class="font-serif text-xl text-ink font-normal mb-2">Nosso Ateliê</h3>
-              <p class="text-[15px] text-ink/80 font-light leading-relaxed mb-1">
-                Av. 1° de Junho, 411 – Sala 501<br>
-                Centro, Divinópolis – MG
-              </p>
-              <p class="text-[13px] text-ink/50 font-light mb-3">Segunda a Sexta, das 9h às 17h</p>
-              <a href="https://maps.app.goo.gl/EhoHJBKm7o2f9R4U7" target="_blank" rel="noopener" class="inline-block border-b border-gold-400 pb-0.5 text-[11px] tracking-[0.2em] uppercase text-ink hover:text-gold-500 hover:border-gold-500 transition-colors">
-                Como Chegar
-              </a>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="lg:col-span-7">
-        <div class="bg-white p-6 md:p-9 rounded-2xl shadow-[0_2px_24px_rgba(0,0,0,.04)] border border-ink/8">
-          <h2 class="font-serif text-2xl text-ink font-light mb-2">Envie sua mensagem</h2>
-          <p class="text-[14px] text-ink/50 font-light mb-8">
-            Preencha os dados abaixo e abriremos o WhatsApp com sua mensagem pronta para enviar.
-          </p>
-
-          <form id="contactForm" class="space-y-5">
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-              <div>
-                <label for="nome" class="block text-[9px] tracking-[0.22em] uppercase text-ink/40 mb-2">Nome Completo</label>
-                <input type="text" id="nome" name="nome" required class="op-field op-field--block">
-              </div>
-              <div>
-                <label for="email" class="block text-[9px] tracking-[0.22em] uppercase text-ink/40 mb-2">E-mail</label>
-                <input type="email" id="email" name="email" required class="op-field op-field--block">
-              </div>
-            </div>
-
-            <div>
-              <label for="mensagem" class="block text-[9px] tracking-[0.22em] uppercase text-ink/40 mb-2">Sua Mensagem</label>
-              <textarea id="mensagem" name="mensagem" rows="4" required class="op-field op-field--block"></textarea>
-            </div>
-
-            <div class="pt-2">
-              <button type="submit" id="contact-submit" class="flex items-center justify-center gap-3 w-full border border-ink bg-ink text-white px-10 py-4 uppercase tracking-[0.2em] text-[11px] hover:bg-transparent hover:text-ink transition-all duration-300">
-                <i class="bi bi-whatsapp text-base"></i>
-                Enviar Mensagem
-              </button>
-            </div>
-          </form>
-        </div>
-      </div>
-
-    </div>
-  </div>
-</main>
-{% endblock %}
-
-{% block extra_js %}
-  <script src="{% static 'assets/js/contact.js' %}"></script>
+{% include 'landing_page/partials/_titulo_pagina.html' with titulo='Fale com a gente' texto='Dúvida sobre uma peça, um pedido ou um presente? Escreva por aqui ou chame no WhatsApp.' %}
+<div class="op-container grid gap-10 pb-20 lg:grid-cols-[1.3fr_1fr] lg:gap-16">
+  <div>{% if enviado %}{% include 'landing_page/partials/_enviado.html' %}{% else %}
+    <form method="post" class="op-panel grid gap-5 sm:grid-cols-2" novalidate>{% csrf_token %}<div class="sm:col-span-2 empty:hidden">{% include 'landing_page/partials/_erros.html' %}</div>
+      {% include 'landing_page/partials/_campo.html' with campo=form.name classe='sm:col-span-2' %}{% include 'landing_page/partials/_campo.html' with campo=form.phone opcional=True %}{% include 'landing_page/partials/_campo.html' with campo=form.email opcional=True %}{% include 'landing_page/partials/_campo.html' with campo=form.text classe='sm:col-span-2' %}
+      <div class="op-isca" aria-hidden="true"><label>Não preencha {{ form.site_url }}</label></div>
+      <button class="op-btn op-btn--primary sm:col-span-2 sm:justify-self-start">Enviar mensagem</button></form>{% endif %}</div>
+  <dl class="space-y-6 text-ink [&_dt]:text-sm [&_dt]:text-ink/70">
+    {% if site.whatsapp_url %}<div><dt>WhatsApp</dt><dd class="mt-1 text-lg"><a class="op-link" href="{{ site.whatsapp_url }}" target="_blank" rel="noopener">{{ site.whatsapp_display }}</a></dd></div>{% endif %}
+    {% if site.email %}<div><dt>E-mail</dt><dd class="mt-1 text-lg"><a class="op-link break-all" href="mailto:{{ site.email }}">{{ site.email }}</a></dd></div>{% endif %}
+    {% if site.address %}<div><dt>Endereço</dt><dd class="mt-1 text-lg">{{ site.address }}<br>{{ site.city }}</dd>{% if site.maps_url %}<dd class="mt-2"><a class="op-link" href="{{ site.maps_url }}" target="_blank" rel="noopener">Ver no mapa</a></dd>{% endif %}</div>{% endif %}
+    {% if site.opening_hours %}<div><dt>Atendimento</dt><dd class="mt-1 text-lg">{{ site.opening_hours }}</dd></div>{% endif %}
+  </dl>
+</div>
 {% endblock %}

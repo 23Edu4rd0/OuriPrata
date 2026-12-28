@@ -1,0 +1,3 @@
+{% extends 'accounts/_caixa.html' %}
+{% block titulo %}Nova senha{% endblock %}
+{% block caixa %}<p class="mb-6">Informe seu e-mail e enviamos um link para criar outra senha.</p><form method="post" class="op-panel space-y-5">{% csrf_token %}{% include 'landing_page/partials/_campo.html' with campo=form.email %}<button class="op-btn op-btn--primary w-full">Enviar link</button></form><p class="mt-6 text-center"><a class="op-link" href="{% url 'login' %}">Voltar</a></p>{% endblock %}

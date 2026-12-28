@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% load static loja %}
+{% block title %}Pedido {{ pedido.code }} — {{ site.brand_name }}{% endblock %}
+{% block head_extra %}<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">{% endblock %}
+{% block content %}
+<div class="op-container max-w-5xl pb-20 pt-10 md:pt-14" id="pedido" {% if limpar_carrinho %}data-limpar-carrinho{% endif %}>
+  <p class="text-ink/70">Pedido {{ pedido.code }}, feito em {{ pedido.created_at|date:'d/m/Y \à\s H:i' }}</p>
+  <h1 class="op-h1 mt-1">{% if pedido.status == 'pendente' %}{% if pedido.payment_informed_at %}Estamos conferindo seu pagamento{% else %}Falta só o pagamento{% endif %}{% elif pedido.status == 'pago' %}Pagamento confirmado{% elif pedido.status == 'preparando' %}Estamos preparando sua joia{% elif pedido.status == 'enviado' %}Seu pedido está a caminho{% elif pedido.status == 'entregue' %}Pedido entregue{% elif pedido.status == 'cancelado' %}Pedido cancelado{% else %}Pedido reembolsado{% endif %}</h1>
+  <div class="mt-8 grid gap-8 lg:grid-cols-[1.4fr_1fr]">
+    <div class="space-y-6">
+      {% if pedido.is_payable %}<section class="op-panel">
+        {% if pedido.payment_method == 'pix' %}
+          {% if pix_codigo %}<div class="grid items-start gap-6 sm:grid-cols-[210px_1fr]"><div class="mx-auto w-[210px] rounded-xl border border-ink/10 bg-white p-2 [&_svg]:h-auto [&_svg]:w-full" role="img" aria-label="QR Code do Pix">{{ pix_qr|safe }}</div>
+            <div><h2 class="op-h3">Pague {{ pedido.total|brl }} com Pix</h2><ol class="mt-3 list-decimal space-y-1.5 pl-5"><li>Abra o aplicativo do seu banco e escolha pagar com Pix.</li><li>Leia o QR Code ou use o código copia e cola.</li><li>Confira o nome de quem recebe: <strong class="text-ink">{{ pagamento.pix_holder }}</strong>{% if pagamento.pix_bank %} ({{ pagamento.pix_bank }}){% endif %}.</li></ol></div></div>
+            <label for="pixCodigo" class="op-label mt-6">Código copia e cola</label><div class="flex flex-col gap-2 sm:flex-row"><input id="pixCodigo" readonly value="{{ pix_codigo }}" class="op-field min-w-0 flex-1 font-mono text-sm"><button type="button" data-copiar="{{ pix_codigo }}" class="op-btn op-btn--primary">Copiar código</button></div>
+            {% if pedido.payment_informed_at %}<p class="op-alert op-alert--ok mt-5"><i class="bi bi-check-circle" aria-hidden="true"></i><span>Você avisou que pagou. Conferimos e atualizamos esta página.</span></p>{% else %}<form method="post" action="{% url 'order_inform_payment' pedido.public_id %}" class="mt-5">{% csrf_token %}<button class="op-btn op-btn--ghost w-full sm:w-auto">Já paguei</button></form>{% endif %}
+          {% else %}<h2 class="op-h3">Pagamento por Pix</h2><p class="mt-2">O Pix está indisponível agora. Fale com a gente para concluir.</p>{% endif %}
+        {% else %}<h2 class="op-h3">Pague {{ pedido.total|brl }} com cartão ou boleto</h2><p class="mt-2">Você termina o pagamento na página segura do Mercado Pago. A confirmação aparece aqui sozinha.</p><form method="post" action="{% url 'order_pay' pedido.public_id %}" class="mt-5">{% csrf_token %}<button class="op-btn op-btn--primary">Ir para o pagamento</button></form>{% endif %}
+        {% if not pedido.payment_informed_at %}<p class="mt-5 text-sm">As peças estão reservadas para você até <strong class="text-ink">{{ pedido.expires_at|date:'d/m \à\s H:i' }}</strong>.</p>{% endif %}
+      </section>{% endif %}
+      {% if pedido.tracking_code %}<section class="op-panel"><h2 class="op-h3">Rastreio</h2><p class="mt-2 flex flex-wrap items-center gap-3 text-lg text-ink">{{ pedido.tracking_code }}<button type="button" data-copiar="{{ pedido.tracking_code }}" class="op-btn op-btn--ghost op-btn--sm">Copiar</button></p></section>{% endif %}
+      <section class="op-panel"><h2 class="op-h3">Peças</h2><ul class="mt-3 divide-y divide-ink/10">{% for i in pedido.items.all %}<li class="flex items-center gap-4 py-4">{% if i.product.image %}<img src="{{ i.product.image.url }}" alt="" class="h-16 w-16 rounded-lg object-cover">{% endif %}<div class="flex-1 text-ink"><p class="font-medium">{{ i.name }}</p><p class="text-sm text-ink/70">{{ i.quantity }} × {{ i.unit_price|brl }}{% if i.variant %} · tamanho {{ i.variant }}{% endif %}</p></div><p class="font-medium text-ink">{{ i.total|brl }}</p></li>{% endfor %}</ul></section>
+    </div>
+    <aside class="space-y-6"><section class="op-panel"><h2 class="op-h3">Resumo</h2><dl class="mt-4 space-y-2.5 text-ink [&>div]:flex [&>div]:justify-between [&>div]:gap-4"><div><dt>Subtotal</dt><dd>{{ pedido.subtotal|brl }}</dd></div>{% if pedido.discount %}<div><dt>Cupom {{ pedido.coupon_code }}</dt><dd>−{{ pedido.discount|brl }}</dd></div>{% endif %}{% if pedido.pix_discount %}<div><dt>Desconto do Pix</dt><dd>−{{ pedido.pix_discount|brl }}</dd></div>{% endif %}<div><dt>{{ pedido.shipping_name }}</dt><dd>{% if pedido.shipping_price %}{{ pedido.shipping_price|brl }}{% else %}Grátis{% endif %}</dd></div><div class="border-t border-ink/10 pt-3 text-lg font-semibold"><dt>Total</dt><dd>{{ pedido.total|brl }}</dd></div></dl></section>
+      <section class="op-panel"><h2 class="op-h3">Entrega</h2><p class="mt-2 text-ink">{{ pedido.shipping_name }}{% if pedido.shipping_days %}, {{ pedido.shipping_days }}{% endif %}</p>{% if pedido.is_pickup %}<p class="mt-1">{{ site.address }}, {{ site.city }}</p>{% else %}<p class="mt-1">{{ pedido.city }}/{{ pedido.state }}, CEP {{ pedido.cep|slice:':5' }}-•••</p>{% endif %}<p class="mt-1">Em nome de {{ pedido.customer_name|truncatewords:1|cut:'…' }}</p></section>
+      {% if whatsapp_pedido %}<a href="{{ whatsapp_pedido }}" target="_blank" rel="noopener" class="op-btn op-btn--ghost w-full"><i class="bi bi-whatsapp" aria-hidden="true"></i>Falar sobre o pedido</a>{% endif %}<p class="text-sm">Guarde o endereço desta página para acompanhar. Quem tiver o link vê este resumo.</p></aside>
+  </div>
+</div>
+{% endblock %}

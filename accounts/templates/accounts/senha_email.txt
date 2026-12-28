@@ -1,0 +1,8 @@
+{% autoescape off %}Olá!
+
+Recebemos um pedido para criar uma nova senha da sua conta. Se foi você, abra o link abaixo em até 2 horas:
+
+{{ protocol }}://{{ domain }}{% url 'password_reset_confirm' uidb64=uid token=token %}
+
+Se não foi você, ignore este e-mail: sua senha continua a mesma.
+{% endautoescape %}

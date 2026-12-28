@@ -1,0 +1,8 @@
+<form method="get" action="{% url 'search_products' %}" role="search" data-busca class="relative {{ classe }}">
+  <label for="{{ id }}" class="sr-only">Buscar joias</label>
+  <input type="search" name="q" id="{{ id }}" value="{{ search_query|default:'' }}" maxlength="120" placeholder="Busque: anel de prata até 200" autocomplete="off"
+    role="combobox" aria-expanded="false" aria-controls="{{ id }}-lista" aria-autocomplete="list"
+    class="op-field op-field--block rounded-full pr-12">
+  <button type="submit" class="absolute right-1 top-1 flex h-10 w-10 items-center justify-center rounded-full text-ink hover:bg-ink/5" aria-label="Buscar"><i class="bi bi-search" aria-hidden="true"></i></button>
+  <div id="{{ id }}-lista" role="listbox" aria-label="Sugestões" hidden class="absolute inset-x-0 top-full z-50 mt-2 max-h-[70vh] overflow-y-auto rounded-2xl border border-ink/10 bg-white p-2 text-left shadow-soft"></div>
+</form>

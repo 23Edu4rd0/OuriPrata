@@ -1,0 +1,4 @@
+<div data-formset="{{ fs.prefix }}" class="mt-5">{{ fs.management_form }}{% for e in fs.non_form_errors %}<p class="op-error">{{ e }}</p>{% endfor %}
+  <div data-linhas class="space-y-4">{% for f in fs %}{% include 'painel/_linha.html' %}{% endfor %}</div>
+  <template>{% include 'painel/_linha.html' with f=fs.empty_form %}</template>
+  <button type="button" data-adicionar class="op-btn op-btn--ghost op-btn--sm mt-4"><i class="bi bi-plus-lg" aria-hidden="true"></i>{{ acao }}</button></div>

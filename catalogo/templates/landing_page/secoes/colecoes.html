@@ -1,0 +1,8 @@
+{% if featured_collections %}
+<section class="op-section bg-cream-100"><div class="op-container">
+  {% url 'collection_list' as link %}{% include 'landing_page/partials/_cabecalho.html' with titulo=secao.title|default:'Coleções' texto=secao.subtitle rotulo='Ver todas as coleções' %}
+  <div class="grid gap-5 {% if featured_collections|length == 2 %}md:grid-cols-2{% elif featured_collections|length > 2 %}md:grid-cols-3{% endif %}">
+    {% for col in featured_collections %}{% include 'landing_page/colecoes/_cartao.html' %}{% endfor %}
+  </div>
+</div></section>
+{% endif %}

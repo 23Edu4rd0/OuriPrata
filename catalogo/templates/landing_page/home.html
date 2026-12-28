@@ -1,37 +1,21 @@
 {% extends 'base.html' %}
 {% load static %}
-
-{% block title %}OuriPrata | Joias com alma e propósito{% endblock %}
-
+{% block head_extra %}<link rel="preload" as="image" href="{% if site.hero_image %}{{ site.hero_image.url }}{% else %}{% static 'assets/landing_page/hero.webp' %}{% endif %}">{% endblock %}
 {% block content %}
-
-<section class="w-full">
-  <a href="{% url 'all_products' %}" class="block w-full h-[50vh] md:h-[65vh] overflow-hidden group">
-    <picture>
-      <source media="(min-width: 768px)" srcset="{% static 'assets/images/desktop.jpg' %}">
-      <img src="{% static 'assets/images/mobile.png' %}"
-           alt="Coleção OuriPrata"
-           class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
-    </picture>
-  </a>
+<section class="relative isolate flex min-h-[560px] items-end overflow-hidden bg-ink md:min-h-[min(640px,82vh)] md:items-center">
+  <picture class="contents">
+    {% if site.hero_image_mobile %}<source media="(max-width: 767px)" srcset="{{ site.hero_image_mobile.url }}">{% endif %}
+    <img src="{% if site.hero_image %}{{ site.hero_image.url }}{% else %}{% static 'assets/landing_page/hero.webp' %}{% endif %}" alt="" fetchpriority="high" class="absolute inset-0 -z-20 h-full w-full object-cover {% if site.hero_image %}object-center{% else %}object-[50%_62%] md:left-auto md:w-[68%]{% endif %}">
+  </picture>
+  <div class="absolute inset-0 -z-10 bg-gradient-to-t from-ink via-ink/55 to-transparent md:bg-gradient-to-r {% if site.hero_image %}md:from-ink/85 md:via-ink/45{% else %}md:from-[33%] md:via-ink/60 md:via-50% md:to-[80%]{% endif %}"></div>
+  <div class="op-container pb-12 pt-56 md:py-20">
+    <h1 class="max-w-[13ch] font-serif text-[2.9rem] font-medium leading-[1.02] tracking-[-.015em] text-white md:text-7xl">{{ site.hero_title }}</h1>
+    {% if site.hero_subtitle %}<p class="mt-5 max-w-[42ch] text-lg leading-relaxed text-white/85">{{ site.hero_subtitle }}</p>{% endif %}
+    <div class="mt-8 flex flex-wrap gap-3">
+      {% if site.hero_button %}<a href="{{ site.hero_button_url|default:'/colecao/' }}" class="op-btn op-btn--light">{{ site.hero_button }}</a>{% endif %}
+      {% if site.try_on_active and peca_provador %}<a href="{% url 'try_on' %}" class="op-btn border-white/50 text-white hover:bg-white hover:text-ink">Provar na tela</a>{% endif %}
+    </div>
+  </div>
 </section>
-
-{% include 'landing_page/partials/_trust_bar.html' %}
-
-{% include 'landing_page/partials/_categories.html' %}
-
-{% include 'landing_page/partials/_new_products.html' %}
-
-{% include 'landing_page/partials/_promocoes.html' %}
-
-{% include 'landing_page/partials/_season.html' %}
-
-{% include 'landing_page/partials/_highlight.html' %}
-
-{% include 'landing_page/partials/_collections.html' %}
-
-{% include 'landing_page/partials/_testimonials.html' %}
-
-{% include 'landing_page/partials/_consulta_cta.html' %}
-
+{% for secao in secoes %}{% include secao.template %}{% endfor %}
 {% endblock %}

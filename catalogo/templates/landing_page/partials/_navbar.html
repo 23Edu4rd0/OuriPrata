@@ -1,224 +1,36 @@
-{% load static %}
-
-<nav
-  class="fixed top-0 inset-x-0 z-50 bg-white/90 backdrop-blur-md border-b border-gray-200/70 transition-all duration-300"
-  id="opNav" role="navigation" aria-label="Navegação principal">
-  <div class="max-w-[1360px] mx-auto px-6 lg:px-10 h-[80px] flex items-center gap-6">
-
-    <a href="{% url 'home' %}" class="flex-shrink-0 group flex items-center gap-2.5 mr-2"
-      aria-label="OuriPrata - Página inicial">
-      <span class="text-[22px] lg:text-2xl font-serif tracking-[0.02em] leading-none">
-        <span
-          class="text-gray-800 font-medium transition-colors duration-500 group-hover:text-gray-500">Ouri</span><span
-          class="text-gold-500 italic font-light transition-colors duration-500 group-hover:text-gold-600">Prata</span>
-      </span>
-      <span class="h-3.5 w-px bg-gold-300 hidden lg:block"></span>
-      <span class="hidden lg:block text-[9px] font-sans uppercase tracking-[0.3em] text-gray-400 mt-px">
-        Joalheria
-      </span>
-    </a>
-
-    <ul class="hidden md:flex flex-1 items-center justify-center gap-7 lg:gap-9" role="list">
-      <li>
-        <a href="{% url 'home' %}"
-          class="relative pb-1 text-[11px] font-medium uppercase tracking-[0.2em] transition-colors duration-300
-          {% if request.resolver_match.url_name == 'home' %} text-gold-600 {% else %} text-gray-500 hover:text-gray-800 {% endif %}
-          after:content-[''] after:absolute after:left-0 after:-bottom-0 after:h-px after:bg-gold-500 after:transition-all after:duration-300
-          {% if request.resolver_match.url_name == 'home' %} after:w-full {% else %} after:w-0 hover:after:w-full {% endif %}">
-          Início
-        </a>
-      </li>
-      <li>
-        <a href="{% url 'all_products' %}" class="relative pb-1 text-[11px] font-medium uppercase tracking-[0.2em] transition-colors duration-300
-          {% if 'products' in request.path %} text-gold-600 {% else %} text-gray-500 hover:text-gray-800 {% endif %}
-          after:content-[''] after:absolute after:left-0 after:-bottom-0 after:h-px after:bg-gold-500 after:transition-all after:duration-300
-          {% if 'products' in request.path %} after:w-full {% else %} after:w-0 hover:after:w-full {% endif %}">
-          Coleção
-        </a>
-      </li>
-      <li>
-        <a href="{% url 'about_us' %}" class="relative pb-1 text-[11px] font-medium uppercase tracking-[0.2em] transition-colors duration-300
-          {% if 'sobre' in request.path %} text-gold-600 {% else %} text-gray-500 hover:text-gray-800 {% endif %}
-          after:content-[''] after:absolute after:left-0 after:-bottom-0 after:h-px after:bg-gold-500 after:transition-all after:duration-300
-          {% if 'sobre' in request.path %} after:w-full {% else %} after:w-0 hover:after:w-full {% endif %}">
-          Sobre
-        </a>
-      </li>
-      <li>
-        <a href="{% url 'collection_list' %}" class="relative pb-1 text-[11px] font-medium uppercase tracking-[0.2em] transition-colors duration-300
-          {% if 'colecoes' in request.path %} text-gold-600 {% else %} text-gray-500 hover:text-gray-800 {% endif %}
-          after:content-[''] after:absolute after:left-0 after:-bottom-0 after:h-px after:bg-gold-500 after:transition-all after:duration-300
-          {% if 'colecoes' in request.path %} after:w-full {% else %} after:w-0 hover:after:w-full {% endif %}">
-          Coleções
-        </a>
-      </li>
-      <li>
-        <a href="{% url 'contact_us' %}" class="relative pb-1 text-[11px] font-medium uppercase tracking-[0.2em] transition-colors duration-300
-          {% if 'contato' in request.path %} text-gold-600 {% else %} text-gray-500 hover:text-gray-800 {% endif %}
-          after:content-[''] after:absolute after:left-0 after:-bottom-0 after:h-px after:bg-gold-500 after:transition-all after:duration-300
-          {% if 'contato' in request.path %} after:w-full {% else %} after:w-0 hover:after:w-full {% endif %}">
-          Contato
-        </a>
-      </li>
-    </ul>
-
-    <div class="flex items-center gap-1.5 lg:gap-2 flex-shrink-0 ml-auto md:ml-0">
-
-      <form method="get" action="{% url 'search_products' %}"
-        class="relative group hidden md:flex items-center h-10 pl-4 pr-1 mr-2 bg-gray-50/80 rounded-full border border-gray-200 hover:border-gray-300 focus-within:border-gold-400 focus-within:bg-white focus-within:shadow-[0_0_0_3px_rgba(201,151,62,.10)] transition-all duration-300"
-        role="search">
-        <input type="text" name="q" id="navSearch"
-          class="w-[130px] lg:w-[170px] bg-transparent border-0 shadow-none appearance-none p-0 text-xs text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-0"
-          placeholder="Buscar joias..." autocomplete="off" aria-label="Buscar joias">
-        <button type="submit"
-          class="flex items-center justify-center w-8 h-8 rounded-full bg-gray-800 group-hover:bg-gold-500 transition-colors duration-300 shrink-0"
-          aria-label="Buscar">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-            stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5 text-white">
-            <circle cx="11" cy="11" r="7"></circle>
-            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-          </svg>
-        </button>
-        <div
-          class="absolute top-full left-0 right-0 mt-2 bg-white shadow-lg shadow-gray-200/60 border border-gray-200 rounded-2xl overflow-hidden hidden empty:hidden"
-          id="searchSuggestions" role="listbox"></div>
-      </form>
-
-      <a href="{% url 'wishlist' %}" aria-label="Favoritos" class="relative hidden md:flex items-center justify-center w-9 h-9 rounded-full text-gray-600 hover:text-gold-500 hover:bg-gold-50 transition-all duration-300">
-        <i class="bi bi-heart text-lg"></i>
-        <span data-wishlist-count class="hidden absolute top-0 right-0 min-w-[16px] h-4 px-1 rounded-full bg-gold-500 text-white text-[9px] leading-4 text-center font-medium">0</span>
-      </a>
-
-      <a href="{% url 'cart' %}" aria-label="Carrinho" class="relative hidden md:flex items-center justify-center w-9 h-9 rounded-full text-gray-600 hover:text-gold-500 hover:bg-gold-50 transition-all duration-300">
-        <i class="bi bi-bag text-lg"></i>
-        <span data-cart-count class="hidden absolute top-0 right-0 min-w-[16px] h-4 px-1 rounded-full bg-ink text-white text-[9px] leading-4 text-center font-medium">0</span>
-      </a>
-
-      {% if user.is_authenticated %}
-      <a href="{% url 'profile' %}" aria-label="Minha conta" class="hidden md:flex items-center justify-center w-9 h-9 rounded-full text-gray-600 hover:text-gold-500 hover:bg-gold-50 transition-all duration-300">
-        <i class="bi bi-person-circle text-lg"></i>
-      </a>
-      {% else %}
-      <a href="{% url 'login' %}"
-        class="hidden md:flex items-center ml-1.5 px-5 h-9 rounded-full border border-ink/15 text-[10px] font-medium uppercase tracking-[0.18em] text-gray-600 hover:border-gold-400 hover:text-gold-600 hover:bg-gold-50 transition-all duration-300 whitespace-nowrap">
-        Entrar
-      </a>
-      {% endif %}
-
-      <button
-        class="md:hidden flex flex-col justify-center items-center gap-[6px] w-10 h-10 text-gray-700 focus:outline-none"
-        id="navToggle" aria-label="Abrir menu" aria-expanded="false" aria-controls="navDrawer">
-        <span class="w-6 h-px bg-current"></span>
-        <span class="w-6 h-px bg-current"></span>
-        <span class="w-3.5 h-px bg-gold-500"></span>
-      </button>
-
-    </div>
-
-  </div>
-</nav>
-
-<div
-  class="fixed inset-0 bg-gray-900/40 backdrop-blur-sm z-[60] opacity-0 pointer-events-none transition-opacity duration-300 [&.open]:opacity-100 [&.open]:pointer-events-auto"
-  id="drawerBackdrop"></div>
-
-<div
-  class="fixed top-0 right-0 h-[100dvh] w-[85vw] max-w-[360px] bg-white z-[70] translate-x-full transition-transform duration-500 ease-[cubic-bezier(0.4,0,0.2,1)] [&.open]:translate-x-0 flex flex-col shadow-2xl"
-  id="navDrawer" role="dialog" aria-label="Menu de navegação" aria-modal="true">
-
-  <div class="flex items-center justify-between px-5 h-[60px] border-b border-gray-100 shrink-0">
-    <span class="text-lg font-serif tracking-[0.02em]">
-      <span class="text-gray-800 font-medium">Ouri</span><span class="text-gold-500 italic font-light">Prata</span>
-    </span>
-    <button type="button" id="drawerClose"
-      class="w-9 h-9 -mr-1.5 flex items-center justify-center rounded-full text-gray-400 hover:text-gray-800 hover:bg-gray-100 transition-colors duration-300"
-      aria-label="Fechar menu">
-      <i class="bi bi-x-lg text-sm"></i>
-    </button>
-  </div>
-
-  <div class="flex-grow overflow-y-auto">
-
-    <div class="px-5 pt-4 pb-3">
-      <form method="get" action="{% url 'search_products' %}"
-        class="flex items-center h-10 pl-4 pr-1 bg-gray-50 rounded-full border border-gray-200 focus-within:border-gold-400 focus-within:bg-white transition-colors duration-300">
-        <input type="text" name="q"
-          class="flex-1 min-w-0 bg-transparent border-0 shadow-none appearance-none p-0 text-[13px] text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-0"
-          placeholder="Buscar joias..." aria-label="Buscar no mobile">
-        <button type="submit" class="flex items-center justify-center w-8 h-8 rounded-full bg-gray-800 shrink-0"
-          aria-label="Buscar">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-            stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5 text-white">
-            <circle cx="11" cy="11" r="7"></circle>
-            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-          </svg>
-        </button>
-      </form>
-    </div>
-
-    <nav class="px-5 py-1">
-      <a href="{% url 'home' %}"
-        class="flex items-center justify-between py-3 border-b border-gray-100 text-[15px] font-serif text-gray-800 hover:text-gold-600 transition-colors duration-200 group">
-        Início
-        <i class="bi bi-chevron-right text-[10px] text-gray-300 group-hover:text-gold-500 transition-colors"></i>
-      </a>
-      <a href="{% url 'all_products' %}"
-        class="flex items-center justify-between py-3 border-b border-gray-100 text-[15px] font-serif text-gray-800 hover:text-gold-600 transition-colors duration-200 group">
-        Coleção
-        <i class="bi bi-chevron-right text-[10px] text-gray-300 group-hover:text-gold-500 transition-colors"></i>
-      </a>
-      <a href="{% url 'collection_list' %}"
-        class="flex items-center justify-between py-3 border-b border-gray-100 text-[15px] font-serif text-gray-800 hover:text-gold-600 transition-colors duration-200 group">
-        Coleções
-        <i class="bi bi-chevron-right text-[10px] text-gray-300 group-hover:text-gold-500 transition-colors"></i>
-      </a>
-      <a href="{% url 'about_us' %}"
-        class="flex items-center justify-between py-3 border-b border-gray-100 text-[15px] font-serif text-gray-800 hover:text-gold-600 transition-colors duration-200 group">
-        Sobre
-        <i class="bi bi-chevron-right text-[10px] text-gray-300 group-hover:text-gold-500 transition-colors"></i>
-      </a>
-      <a href="{% url 'contact_us' %}"
-        class="flex items-center justify-between py-3 text-[15px] font-serif text-gray-800 hover:text-gold-600 transition-colors duration-200 group">
-        Contato
-        <i class="bi bi-chevron-right text-[10px] text-gray-300 group-hover:text-gold-500 transition-colors"></i>
-      </a>
-    </nav>
-
-    <div class="mx-5 my-3 p-1 bg-gray-50/70 rounded-xl">
-      <a href="{% url 'wishlist' %}"
-        class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-[13px] text-gray-700 hover:bg-white hover:text-gold-600 transition-colors duration-200">
-        <i class="bi bi-heart text-gold-500/70 text-sm w-4"></i>
-        Favoritos
-        <span data-wishlist-count class="hidden ml-auto min-w-[18px] h-[18px] px-1 rounded-full bg-gold-500 text-white text-[10px] leading-[18px] text-center">0</span>
-      </a>
-      <a href="{% url 'cart' %}"
-        class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-[13px] text-gray-700 hover:bg-white hover:text-gold-600 transition-colors duration-200">
-        <i class="bi bi-bag text-gold-500/70 text-sm w-4"></i>
-        Carrinho
-        <span data-cart-count class="hidden ml-auto min-w-[18px] h-[18px] px-1 rounded-full bg-ink text-white text-[10px] leading-[18px] text-center">0</span>
-      </a>
-      {% if user.is_authenticated %}
-      <a href="{% url 'profile' %}"
-        class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-[13px] text-gray-700 hover:bg-white hover:text-gold-600 transition-colors duration-200">
-        <i class="bi bi-person text-gold-500/70 text-sm w-4"></i>
-        Minha conta
-      </a>
-      {% else %}
-      <a href="{% url 'login' %}"
-        class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-[13px] text-gray-700 hover:bg-white hover:text-gold-600 transition-colors duration-200">
-        <i class="bi bi-person text-gold-500/70 text-sm w-4"></i>
-        Entrar
-      </a>
-      {% endif %}
-    </div>
-
-  </div>
-
-  <div class="px-5 py-4 border-t border-gray-100 shrink-0">
-    <a href="https://wa.me/5537998623061" target="_blank" rel="noopener"
-      class="flex items-center justify-center gap-2 w-full py-3 border border-gold-500 text-gold-600 hover:bg-gold-500 hover:text-white rounded-full text-[11px] font-medium uppercase tracking-[0.15em] transition-colors duration-300">
-      <i class="bi bi-whatsapp"></i> Falar via WhatsApp
-    </a>
-  </div>
-
+{% if site.announcement_active and site.announcement_text %}
+<div class="bg-ink px-4 py-2.5 text-center text-sm text-white">
+  {% if site.announcement_url %}<a href="{{ site.announcement_url }}" class="underline decoration-white/40 underline-offset-4 hover:decoration-white">{{ site.announcement_text }}</a>{% else %}{{ site.announcement_text }}{% endif %}
 </div>
+{% endif %}
+<header class="sticky top-0 z-40 border-b border-ink/10 bg-cream-50/95 backdrop-blur">
+  <div class="op-container flex h-[72px] items-center gap-2 md:h-20 lg:gap-6">
+    <button type="button" id="navToggle" class="op-icon-btn -ml-2 lg:hidden" aria-label="Abrir menu" aria-expanded="false" aria-controls="navDrawer"><i class="bi bi-list text-2xl" aria-hidden="true"></i></button>
+    <a href="{% url 'home' %}" class="mr-auto shrink-0 lg:mr-4" aria-label="{{ site.brand_name }}, página inicial">{% include 'landing_page/partials/_marca.html' %}</a>
+    <nav class="hidden items-center gap-6 lg:flex xl:gap-8" aria-label="Principal">
+      {% include 'landing_page/partials/_links.html' with classe='border-b-2 border-transparent py-1 text-[.95rem] font-medium text-ink/80 transition-colors hover:text-ink aria-[current=page]:border-gold-600 aria-[current=page]:text-ink' %}
+    </nav>
+    <div class="ml-auto hidden w-full max-w-[290px] xl:block">{% include 'landing_page/partials/_busca.html' with id='busca-topo' %}</div>
+    <div class="-mr-2 flex items-center lg:ml-auto xl:ml-0">
+      <button type="button" id="searchToggle" class="op-icon-btn xl:hidden" aria-label="Buscar" aria-expanded="false" aria-controls="searchPanel"><i class="bi bi-search text-lg" aria-hidden="true"></i></button>
+      <a href="{% url 'wishlist' %}" class="op-icon-btn" aria-label="Favoritos"><i class="bi bi-heart text-lg" aria-hidden="true"></i><span data-wishlist-count class="op-count" hidden></span></a>
+      <a href="{% if user.is_authenticated %}{% url 'profile' %}{% else %}{% url 'login' %}{% endif %}" class="op-icon-btn hidden sm:inline-flex" aria-label="{% if user.is_authenticated %}Minha conta{% else %}Entrar{% endif %}"><i class="bi bi-person" aria-hidden="true"></i></a>
+      <a href="{% url 'cart' %}" class="op-icon-btn" aria-label="{% if vendas_abertas %}Carrinho{% else %}Lista de interesse{% endif %}"><i class="bi bi-bag text-lg" aria-hidden="true"></i><span data-cart-count class="op-count" hidden></span></a>
+    </div>
+  </div>
+  <div id="searchPanel" hidden class="border-t border-ink/10 bg-cream-50 xl:!hidden"><div class="op-container py-3">{% include 'landing_page/partials/_busca.html' with id='busca-movel' %}</div></div>
+</header>
+
+<dialog id="navDrawer" class="m-0 h-dvh max-h-none w-[86vw] max-w-[360px] bg-cream-50 p-0 text-ink shadow-soft backdrop:bg-ink/50" aria-label="Menu">
+  <div class="flex h-[72px] items-center justify-between border-b border-ink/10 px-5">
+    <span>{% include 'landing_page/partials/_marca.html' %}</span>
+    <button type="button" id="drawerClose" class="op-icon-btn -mr-2" aria-label="Fechar menu"><i class="bi bi-x-lg text-lg" aria-hidden="true"></i></button>
+  </div>
+  <nav class="flex flex-col px-5 py-3" aria-label="Menu">
+    <a href="{% url 'home' %}" class="border-b border-ink/10 py-4 font-serif text-2xl">Início</a>
+    {% include 'landing_page/partials/_links.html' with classe='border-b border-ink/10 py-4 font-serif text-2xl' %}
+    <a href="{% url 'contact_us' %}" class="border-b border-ink/10 py-4 font-serif text-2xl">Contato</a>
+    <a href="{% if user.is_authenticated %}{% url 'profile' %}{% else %}{% url 'login' %}{% endif %}" class="flex items-center gap-3 py-5 text-base font-medium"><i class="bi bi-person text-xl" aria-hidden="true"></i>{% if user.is_authenticated %}Minha conta{% else %}Entrar ou criar conta{% endif %}</a>
+    {% if user.is_staff %}<a href="{% url 'painel:inicio' %}" class="flex items-center gap-3 pb-5 text-base font-medium"><i class="bi bi-gear text-xl" aria-hidden="true"></i>Painel da loja</a>{% endif %}
+  </nav>
+</dialog>

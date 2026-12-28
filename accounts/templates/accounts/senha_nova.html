@@ -1,0 +1,3 @@
+{% extends 'accounts/_caixa.html' %}
+{% block titulo %}Criar nova senha{% endblock %}
+{% block caixa %}{% if validlink %}<form method="post" class="op-panel space-y-5 [&_input:not([type=hidden])]:min-h-[48px] [&_input:not([type=hidden])]:w-full [&_input:not([type=hidden])]:rounded-xl">{% csrf_token %}{% include 'landing_page/partials/_erros.html' %}{% include 'landing_page/partials/_campo.html' with campo=form.new_password1 %}{% include 'landing_page/partials/_campo.html' with campo=form.new_password2 %}<button class="op-btn op-btn--primary w-full">Salvar senha</button></form>{% else %}<p>Este link já foi usado ou venceu.</p><a href="{% url 'password_reset' %}" class="op-btn op-btn--primary mt-6">Pedir outro link</a>{% endif %}{% endblock %}

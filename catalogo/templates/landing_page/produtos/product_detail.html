@@ -1,58 +1,91 @@
 {% extends 'base.html' %}
-{% load static %}
-
-{% block title %}{{ product.name }} — OuriPrata{% endblock %}
-{% block meta_description %}
-<meta name="description" content="{{ product.description|truncatewords:25 }}">{% endblock %}
-
+{% load static loja %}
+{% block title %}{{ product.name }} — {{ site.brand_name }}{% endblock %}
+{% block meta_description %}{% if product.description %}{{ product.description|truncatechars:155 }}{% else %}{{ product.name }}{% if product.material %} em {{ product.material.name }}{% endif %}. {{ site.brand_name }}.{% endif %}{% endblock %}
+{% block meta_og %}
+<meta property="og:type" content="product">
+<meta property="og:title" content="{{ product.name }}">
+<meta property="og:description" content="{{ product.description|default:site.meta_description|truncatechars:155 }}">
+<meta property="og:url" content="{{ url_absoluta }}">
+{% if imagem_absoluta %}<meta property="og:image" content="{{ imagem_absoluta }}">{% endif %}
+{% endblock %}
+{% block head_extra %}<link rel="canonical" href="{{ url_absoluta }}">{% if not product.is_active %}<meta name="robots" content="noindex">{% endif %}{% endblock %}
 {% block content %}
-<main class="bg-white pt-6 pb-10 md:pt-8">
-  <div class="max-w-6xl mx-auto px-6 lg:px-12">
+<article class="op-container pb-16 pt-6 md:pt-8">
+  {% if not product.is_active %}<div class="op-alert op-alert--warn mb-6"><i class="bi bi-eye-slash" aria-hidden="true"></i><span>Rascunho: só a equipe vê esta página. <a class="op-link" href="{% url 'painel:peca' product.pk %}">Editar peça</a></span></div>{% endif %}
+  <nav class="mb-6 text-sm text-ink/70" aria-label="Você está em"><a class="hover:text-ink" href="{% url 'all_products' %}">Joias</a>{% if product.category %}<span class="mx-2" aria-hidden="true">/</span><a class="hover:text-ink" href="{{ product.category.get_absolute_url }}">{{ product.category.name }}</a>{% endif %}<span class="mx-2" aria-hidden="true">/</span><span class="text-ink" aria-current="page">{{ product.name }}</span></nav>
 
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
-
-      {% include 'landing_page/produtos/partials/_product_gallery.html' %}
-
-      {% include 'landing_page/produtos/partials/_product_info.html' %}
+  <div class="grid gap-8 lg:grid-cols-[1.15fr_1fr] lg:gap-16">
+    <div class="lg:sticky lg:top-28 lg:self-start" id="galeria">
+      <button type="button" id="abrirZoom" class="block aspect-square w-full cursor-zoom-in overflow-hidden rounded-2xl bg-cream-200" aria-label="Ampliar foto" {% if not product.image %}disabled{% endif %}>
+        {% if product.image %}<img id="fotoPrincipal" src="{{ product.image.url }}" alt="{{ product.name }}" fetchpriority="high" class="h-full w-full object-cover">{% else %}<span class="flex h-full items-center justify-center text-6xl text-ink/25"><i class="bi bi-gem" aria-hidden="true"></i></span>{% endif %}
+      </button>
+      {% if product.extra_images %}
+      <div class="op-trilho mt-3 flex gap-3 overflow-x-auto p-1" aria-label="Mais fotos">
+        <button type="button" data-foto="{{ product.image.url }}" aria-label="Foto 1" aria-current="true" class="h-20 w-20 shrink-0 overflow-hidden rounded-lg border-2 border-transparent aria-[current=true]:border-ink"><img src="{{ product.image.url }}" alt="" class="h-full w-full object-cover"></button>
+        {% for i in product.extra_images %}<button type="button" data-foto="{{ i.image.url }}" aria-label="Foto {{ forloop.counter|add:1 }}" aria-current="false" class="h-20 w-20 shrink-0 overflow-hidden rounded-lg border-2 border-transparent aria-[current=true]:border-ink"><img src="{{ i.image.url }}" alt="" loading="lazy" class="h-full w-full object-cover"></button>{% endfor %}
+      </div>{% endif %}
     </div>
 
-    {% include 'landing_page/produtos/partials/_product_reviews.html' %}
+    <div>
+      <h1 class="op-h1">{{ product.name }}</h1>
+      {% if review_count %}<a href="#avaliacoes" class="mt-3 inline-flex items-center gap-2 text-ink"><span class="text-gold-600" aria-hidden="true">{% for i in rating_range %}<i class="bi {% if i <= avg_rating_int %}bi-star-fill{% else %}bi-star{% endif %} mr-0.5"></i>{% endfor %}</span><span class="text-sm underline decoration-ink/30 underline-offset-4">{{ avg_rating|floatformat:1 }} ({{ review_count }} avaliaç{{ review_count|pluralize:'ão,ões' }})</span></a>{% endif %}
+      <div class="mt-5 flex flex-wrap items-baseline gap-x-3">{% include 'landing_page/partials/_preco.html' with classe='text-3xl' %}{% if product.is_on_sale and precos_visiveis %}<span class="op-badge op-badge--gold">−{{ product.discount_percent }}%</span>{% endif %}</div>
+      {% if product.is_on_sale and precos_visiveis and product.promo_ends_at %}<p class="mt-2 text-sm text-ink">Promoção até {{ product.promo_ends_at|date:'d/m \à\s H:i' }}</p>{% endif %}
+      {% if product.is_out_of_stock %}<p class="mt-4"><span class="op-badge op-badge--bad">Esgotada no momento</span></p>{% elif product.is_low_stock %}<p class="mt-4"><span class="op-badge op-badge--warn">{% if product.available_quantity == 1 %}Última unidade{% else %}Últimas {{ product.available_quantity }} unidades{% endif %}</span></p>{% endif %}
+      {% if product.description %}<p class="mt-6 max-w-[60ch] whitespace-pre-line leading-relaxed">{{ product.description }}</p>{% endif %}
 
-    {% if related_products %}
-    <section class="mt-24 pt-16 border-t border-ink/10">
-      <div class="text-center mb-12">
-        <p class="font-serif italic text-[11px] tracking-[0.3em] text-gold-500 uppercase mb-3">Você também pode gostar</p>
-        <h2 class="font-serif text-2xl md:text-3xl text-ink font-light">Peças relacionadas</h2>
+      <div class="mt-8 space-y-6" id="compra">
+        {% if variants %}
+        <fieldset><legend class="mb-2.5 flex w-full items-center justify-between text-sm font-medium text-ink"><span>Tamanho</span><button type="button" id="abrirMedidas" class="op-link">Como medir</button></legend>
+          <div class="flex flex-wrap gap-2">{% for v in variants %}<label class="relative"><input type="radio" name="tamanho" value="{{ v.size }}" data-estoque="{{ v.stock }}" class="peer sr-only" {% if v.stock == 0 %}disabled{% endif %}><span class="flex min-h-[46px] min-w-[52px] cursor-pointer items-center justify-center rounded-xl border border-ink/25 bg-white px-3.5 font-medium text-ink transition-colors hover:border-ink peer-checked:border-ink peer-checked:bg-ink peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-gold-600 peer-focus-visible:ring-offset-2 peer-disabled:cursor-not-allowed peer-disabled:bg-transparent peer-disabled:text-ink/45 peer-disabled:line-through">{{ v.size }}</span></label>{% endfor %}</div>
+          <p id="avisoTamanho" class="mt-2 min-h-[1.25rem] text-sm text-ink" role="status"></p></fieldset>{% endif %}
+        <div class="flex flex-col gap-3">
+          {% if not product.is_out_of_stock %}<button type="button" class="op-btn op-btn--primary min-h-[54px]" data-add-to-cart data-slug="{{ product.slug }}" data-name="{{ product.name }}" data-price="{% if precos_visiveis %}{{ product.current_price|numero }}{% endif %}" data-image="{% if product.image %}{{ product.image.url }}{% endif %}" data-url="{{ product.get_absolute_url }}" {% if variants %}data-exige-tamanho{% endif %}><i class="bi bi-bag" aria-hidden="true"></i>{% if vendas_abertas and product.price %}Adicionar ao carrinho{% else %}Adicionar à lista de interesse{% endif %}</button>{% endif %}
+          <div class="grid gap-3 {% if product.try_on_available and site.try_on_active and site.whatsapp_url %}sm:grid-cols-2{% endif %}">
+            {% if product.try_on_available and site.try_on_active %}<a href="{% url 'try_on' %}?peca={{ product.slug }}" class="op-btn op-btn--ghost"><i class="bi bi-person-bounding-box" aria-hidden="true"></i>Provar na tela</a>{% endif %}
+            {% if site.whatsapp_url %}<a href="{{ site.whatsapp_url }}?text={{ 'Olá! Tenho interesse nesta peça: '|urlencode }}{{ product.name|urlencode }}%0A{{ url_absoluta|urlencode:'' }}" target="_blank" rel="noopener" class="op-btn op-btn--ghost"><i class="bi bi-whatsapp" aria-hidden="true"></i>Tirar dúvida</a>{% endif %}
+          </div>
+          <button type="button" data-wishlist-toggle data-slug="{{ product.slug }}" aria-pressed="false" class="inline-flex min-h-[44px] items-center justify-center gap-2 font-medium text-ink hover:text-gold-700"><i class="bi bi-heart" aria-hidden="true"></i><span data-wishlist-label>Guardar nos favoritos</span></button>
+        </div>
+        {% if garantias %}<ul class="grid gap-3 border-y border-ink/10 py-5 text-sm text-ink sm:grid-cols-3">{% for g in garantias %}<li class="flex items-center gap-2.5"><i class="bi bi-{{ g.icon }} text-lg text-gold-700" aria-hidden="true"></i>{{ g.text }}</li>{% endfor %}</ul>{% endif %}
       </div>
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-x-8 gap-y-12">
-        {% for related in related_products %}
-          {% include 'landing_page/partials/product_card.html' with product=related %}
-        {% endfor %}
-      </div>
-    </section>
-    {% endif %}
-
-    {% if recently_viewed %}
-    <section class="mt-16 pt-12 border-t border-ink/10">
-      <div class="text-center mb-10">
-        <p class="font-serif italic text-[11px] tracking-[0.3em] text-gold-500 uppercase mb-3">Sua navegação</p>
-        <h2 class="font-serif text-2xl text-ink font-light">Vistas recentemente</h2>
-      </div>
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-x-8 gap-y-12">
-        {% for viewed in recently_viewed %}
-          {% include 'landing_page/partials/product_card.html' with product=viewed %}
-        {% endfor %}
-      </div>
-    </section>
-    {% endif %}
-
+      <h2 class="op-h3 mb-3 mt-8">Detalhes</h2>
+      <dl class="divide-y divide-ink/10 text-ink [&>div]:flex [&>div]:justify-between [&>div]:gap-6 [&>div]:py-3 [&_dd]:text-right [&_dt]:text-ink/70">
+        {% if product.material %}<div><dt>Material</dt><dd>{{ product.material.name }}</dd></div>{% endif %}
+        {% if product.dimensions %}<div><dt>Medidas</dt><dd>{{ product.dimensions }}</dd></div>{% endif %}
+        {% if product.weight_grams %}<div><dt>Peso</dt><dd>{{ product.weight_grams|floatformat:'-2' }} g</dd></div>{% endif %}
+        {% if product.occasion %}<div><dt>Ocasião</dt><dd>{{ product.occasion.name }}</dd></div>{% endif %}
+        {% if product.gender %}<div><dt>Para quem</dt><dd>{{ product.get_gender_display }}</dd></div>{% endif %}
+        {% if product.sku %}<div><dt>Referência</dt><dd>{{ product.sku }}</dd></div>{% endif %}
+      </dl>
+    </div>
   </div>
-</main>
+</article>
 
-{% include 'landing_page/produtos/partials/_product_lightbox.html' %}
+<section id="avaliacoes" class="bg-cream-100 py-14 md:py-20"><div class="op-container grid gap-10 lg:grid-cols-[1fr_1.6fr] lg:gap-16">
+  <div>
+    <h2 class="op-h2">Avaliações</h2>
+    <p id="mediaTexto" class="mt-2 text-ink">{% if review_count %}{{ avg_rating|floatformat:1 }} de 5, em {{ review_count }} avaliaç{{ review_count|pluralize:'ão,ões' }}{% else %}Esta peça ainda não tem avaliações.{% endif %}</p>
+    {% if user.is_authenticated %}
+    <form id="avaliar" action="{% url 'submit_review' product.slug %}" class="mt-6 space-y-4">
+      <fieldset><legend class="op-label">Sua nota</legend><div class="flex flex-row-reverse justify-end">
+        {% for n in '54321' %}<input type="radio" name="rating" id="nota{{ n }}" value="{{ n }}" class="peer sr-only" required {% if user_review.rating|stringformat:'s' == n %}checked{% endif %}><label for="nota{{ n }}" class="cursor-pointer px-1 text-3xl text-ink/25 hover:text-gold-600 peer-checked:text-gold-600 peer-hover:text-gold-600 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-gold-600"><i class="bi bi-star-fill" aria-hidden="true"></i><span class="sr-only">{{ n }} estrela{{ n|pluralize }}</span></label>{% endfor %}
+      </div></fieldset>
+      <div><label for="comentario" class="op-label">Comentário <span class="font-normal text-ink/65">(opcional)</span></label><textarea id="comentario" name="comment" maxlength="1000" rows="4" class="op-field op-field--block">{{ user_review.comment }}</textarea></div>
+      <button class="op-btn op-btn--dark">{% if user_review %}Atualizar avaliação{% else %}Enviar avaliação{% endif %}</button><p id="avaliarAviso" role="status" class="text-sm font-medium text-ink"></p>
+    </form>
+    {% else %}<p class="mt-4"><a class="op-link" href="{% url 'login' %}?next={{ request.path|urlencode }}%23avaliacoes">Entre na sua conta</a> para avaliar.</p>{% endif %}
+  </div>
+  <ul id="listaAvaliacoes" class="divide-y divide-ink/15">
+    {% for r in reviews %}<li class="py-6 first:pt-0"><div class="flex flex-wrap items-center gap-x-4 gap-y-1"><span class="text-gold-600" role="img" aria-label="Nota {{ r.rating }} de 5">{% for i in rating_range %}<i class="bi {% if i <= r.rating %}bi-star-fill{% else %}bi-star{% endif %} mr-0.5" aria-hidden="true"></i>{% endfor %}</span><span class="font-medium text-ink">{{ r.user|nome_publico }}</span><time class="text-sm text-ink/65">{{ r.created_at|date:'d/m/Y' }}</time></div>{% if r.comment %}<p class="mt-2 whitespace-pre-line leading-relaxed">{{ r.comment }}</p>{% endif %}</li>{% endfor %}
+  </ul>
+</div></section>
+{% if related_products %}<section class="op-section"><div class="op-container"><h2 class="op-h2 mb-8">Combina com o que você viu</h2>{% include 'landing_page/partials/_carrossel.html' with products=related_products %}</div></section>{% endif %}
+{% if recently_viewed %}<section class="op-section {% if related_products %}pt-0{% endif %}"><div class="op-container"><h2 class="op-h2 mb-8">Vistos por último</h2>{% include 'landing_page/partials/_carrossel.html' with products=recently_viewed %}</div></section>{% endif %}
 
+<dialog id="zoom" class="m-0 h-dvh max-h-none w-screen max-w-none bg-ink/95 p-0" aria-label="Foto ampliada"><form method="dialog"><button class="absolute right-4 top-4 z-10 flex h-12 w-12 items-center justify-center rounded-full bg-white text-ink" aria-label="Fechar"><i class="bi bi-x-lg" aria-hidden="true"></i></button></form><div class="flex h-full w-full items-center justify-center overflow-auto"><img id="zoomFoto" alt="{{ product.name }}" class="max-h-full max-w-full object-contain"></div></dialog>
+{% if variants %}<dialog id="medidas" class="w-[92vw] max-w-lg rounded-3xl bg-cream-50 p-7 text-ink backdrop:bg-ink/60"><h2 class="op-h3">Como descobrir o tamanho</h2><ol class="mt-4 list-decimal space-y-3 pl-5 leading-relaxed"><li>Passe um barbante em volta do dedo, sem apertar, e marque onde ele se encontra.</li><li>Meça o comprimento com uma régua, em milímetros.</li><li>Para anel no padrão brasileiro, subtraia 40. Exemplo: 56 mm corresponde ao aro 16.</li></ol><p class="mt-4 text-sm text-ink/75">Meça no fim do dia, quando os dedos estão um pouco maiores. Ficou entre dois tamanhos? Escolha o maior.</p><form method="dialog"><button class="op-btn op-btn--dark mt-6">Entendi</button></form></dialog>{% endif %}
+{% include 'landing_page/produtos/_jsonld.html' %}
 {% endblock %}
-
-{% block extra_js %}
-  <script src="{% static 'assets/js/product-detail.js' %}"></script>
-{% endblock %}
+{% block extra_js %}<script src="{% static 'assets/js/product-detail.js' %}" defer></script>{% endblock %}

@@ -1,0 +1,3 @@
+{% extends 'painel/base.html' %}
+{% block title %}{{ obj.title }}{% endblock %}{% block voltar %}<a class="op-link mb-2 inline-block text-sm" href="{% url 'painel:paginas' %}">Páginas</a>{% endblock %}{% block titulo %}{{ obj.title }}{% endblock %}
+{% block conteudo %}<form method="post" enctype="multipart/form-data" data-alteracoes novalidate>{% csrf_token %}<div class="op-panel space-y-5">{% include 'painel/_campos.html' %}</div><button class="op-btn op-btn--primary mt-5">Salvar página</button></form>{% endblock %}

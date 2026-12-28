@@ -1,42 +1,11 @@
 {% extends 'base.html' %}
 {% load static %}
-
-{% block title %}Favoritos — OuriPrata{% endblock %}
-
+{% block title %}Favoritos — {{ site.brand_name }}{% endblock %}
 {% block content %}
-<main class="bg-cream-50 min-h-screen py-8 md:py-12">
-  <div class="max-w-6xl mx-auto px-6 lg:px-12">
-
-    <div class="text-center mb-6 md:mb-10">
-      <p class="font-serif italic text-[11px] tracking-[0.35em] text-gold-400 uppercase mb-3">Sua seleção</p>
-      <h1 class="font-serif text-4xl md:text-5xl text-ink font-light tracking-wide mb-5">Favoritos</h1>
-      <div class="flex items-center justify-center gap-4 mb-5">
-        <span class="h-px w-20 bg-gold-300/60"></span>
-      </div>
-      <p class="text-[10px] tracking-[0.22em] uppercase text-ink/35" id="wishlistCountLabel">Carregando…</p>
-    </div>
-
-    <div id="wishlistGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-x-6 gap-y-14"></div>
-
-    <div id="wishlistEmpty" class="hidden text-center py-32">
-      <div class="inline-flex items-center justify-center w-16 h-16 rounded-full border border-dashed border-gold-300/60 mb-8">
-        <i class="bi bi-heart text-xl text-gold-400/60"></i>
-      </div>
-      <p class="font-serif text-2xl text-ink font-light mb-2">Nenhuma peça guardada ainda.</p>
-      <p class="text-[13px] text-ink/40 font-light mb-8">
-        Explore a coleção e salve as peças que chamarem a sua atenção.
-      </p>
-      <a href="{% url 'all_products' %}"
-        class="inline-flex items-center gap-3 text-[10px] uppercase tracking-[0.25em] text-ink/50 hover:text-gold-500 transition-colors duration-300 border-b border-ink/15 hover:border-gold-400 pb-1.5">
-        Explorar a coleção
-        <i class="bi bi-arrow-right text-xs" aria-hidden="true"></i>
-      </a>
-    </div>
-
-  </div>
-</main>
-{% endblock %}
-
-{% block extra_js %}
-  <script src="{% static 'assets/js/wishlist-page.js' %}"></script>
+{% include 'landing_page/partials/_titulo_pagina.html' with titulo='Favoritos' %}
+<div class="op-container min-h-[45vh] pb-20">
+  <div id="favoritos" data-url="{% url 'product_cards' %}" class="grid grid-cols-2 gap-x-4 gap-y-9 md:grid-cols-3 md:gap-x-6 lg:grid-cols-4"></div>
+  <div id="favoritosVazio" hidden class="rounded-2xl bg-cream-100 px-6 py-12"><h2 class="op-h3">Nada guardado ainda</h2><p class="mt-2">Toque no coração de uma peça para encontrá-la aqui depois.</p><a href="{% url 'all_products' %}" class="op-btn op-btn--dark mt-6">Ver as joias</a></div>
+  {% if not user.is_authenticated %}<p class="mt-10 text-sm">Os favoritos ficam neste aparelho. <a class="op-link" href="{% url 'login' %}?next={{ request.path }}">Entre na sua conta</a> para vê-los em qualquer lugar.</p>{% endif %}
+</div>
 {% endblock %}

@@ -1,0 +1,4 @@
+{% extends 'accounts/_caixa.html' %}
+{% block title %}Verificação{% endblock %}{% block titulo %}Código de verificação{% endblock %}
+{% block caixa %}<p class="mb-6">Abra o aplicativo autenticador no celular e digite o código da loja. Sem o celular? Use um código de reserva.</p><form method="post" class="op-panel space-y-5">{% csrf_token %}{% include 'landing_page/partials/_erros.html' %}{% include 'landing_page/partials/_campo.html' with campo=form.codigo rotulo='Código' %}<button class="op-btn op-btn--primary w-full">Continuar</button></form><form method="post" action="{% url 'logout' %}" class="mt-6 text-center">{% csrf_token %}<button class="op-link">Sair</button></form>{% endblock %}
+{% block flutuantes %}{% endblock %}

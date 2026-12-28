@@ -50,6 +50,7 @@ class BrowsingHistory(models.Model):
 
     class Meta:
         ordering = ['-viewed_at']
+        unique_together = ('user', 'product')
         verbose_name_plural = 'Browsing history'
 
     def __str__(self):

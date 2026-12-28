@@ -1,0 +1,6 @@
+{% extends 'painel/base.html' %}
+{% load loja %}
+{% block title %}{{ c.titulo }}{% endblock %}{% block titulo %}{{ c.titulo }}{% endblock %}{% block descricao %}<p class="mt-1">{{ c.descricao }}</p>{% endblock %}
+{% block acoes %}<a href="{% url 'painel:novo' nome %}" class="op-btn op-btn--primary op-btn--sm"><i class="bi bi-plus-lg" aria-hidden="true"></i>{{ c.novo }}</a>{% endblock %}
+{% block conteudo %}<div class="op-panel">{% if linhas %}<table class="op-tabela"><thead><tr><th>Nome</th>{% for r, a in c.colunas %}<th>{{ r }}</th>{% endfor %}<th><span class="sr-only">Ações</span></th></tr></thead><tbody>
+{% for o, valores in linhas %}<tr><td class="op-tabela__titulo"><a class="font-medium text-ink hover:text-gold-700" href="{% url 'painel:editar' nome o.pk %}">{{ o }}</a></td>{% for v in valores %}<td data-rotulo="{% for r, a in c.colunas %}{% if forloop.counter == forloop.parentloop.counter %}{{ r }}{% endif %}{% endfor %}">{{ v|celula }}</td>{% endfor %}<td class="md:text-right"><a class="op-link text-sm" href="{% url 'painel:editar' nome o.pk %}">Editar<span class="sr-only"> {{ o }}</span></a></td></tr>{% endfor %}</tbody></table>{% else %}<p>Nada cadastrado ainda.</p>{% endif %}</div>{% include 'landing_page/partials/_paginacao.html' %}{% endblock %}

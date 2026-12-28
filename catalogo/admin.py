@@ -47,7 +47,7 @@ class ProductAdmin(admin.ModelAdmin):
     list_editable = ('promo_price',)
     search_fields = ('name', 'description')
     list_filter = ('category', 'material', 'featured')
-    prepopulated_fields = {'slug': ('name',)}
+    readonly_fields = ('slug',)
 
     @admin.display(description='Em promoção', boolean=True)
     def em_promocao(self, obj):
@@ -60,7 +60,6 @@ admin.site.register(Product, ProductAdmin)
 @admin.register(Collection)
 class CollectionAdmin(admin.ModelAdmin):
     list_display = ('name', 'featured', 'is_season', 'season_label')
-    prepopulated_fields = {'slug': ('name',)}
     filter_horizontal = ('products',)
     list_filter = ('featured', 'is_season')
 

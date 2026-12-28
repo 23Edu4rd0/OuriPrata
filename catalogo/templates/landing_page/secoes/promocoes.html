@@ -1,0 +1,7 @@
+{% if promo_products or cupons %}
+<section class="op-section bg-gold-50"><div class="op-container">
+  {% url 'promotions' as link %}{% include 'landing_page/partials/_cabecalho.html' with titulo=secao.title|default:'Promoções' texto=secao.subtitle rotulo='Ver todas as ofertas' %}
+  {% if cupons %}<div class="mb-8">{% include 'landing_page/partials/_cupons.html' %}</div>{% endif %}
+  {% if promo_products %}{% include 'landing_page/partials/_carrossel.html' with products=promo_products %}{% endif %}
+</div></section>
+{% endif %}

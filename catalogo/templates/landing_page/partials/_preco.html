@@ -1,0 +1,3 @@
+{% load loja %}{% if not precos_visiveis or not product.price %}<span class="{{ classe }} text-ink/80">Sob consulta</span>
+{% elif product.is_on_sale %}<span class="{{ classe }} font-semibold text-ink"><span class="sr-only">Por </span>{{ product.promo_price|brl }}</span> <s class="text-sm text-ink/60"><span class="sr-only">De </span>{{ product.price|brl }}</s>
+{% else %}<span class="{{ classe }} font-semibold text-ink">{{ product.price|brl }}</span>{% endif %}

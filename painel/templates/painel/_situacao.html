@@ -1,0 +1,1 @@
+<span class="op-badge shrink-0 {% if p.attention %}op-badge--bad{% elif p.status == 'pendente' %}op-badge--warn{% elif p.status == 'pago' or p.status == 'entregue' %}op-badge--ok{% endif %}">{% if p.attention %}Atenção{% elif p.status == 'pendente' and p.payment_informed_at %}Conferir Pix{% else %}{{ p.get_status_display }}{% endif %}</span>

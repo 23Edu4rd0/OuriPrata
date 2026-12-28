@@ -1,0 +1,5 @@
+{% extends 'painel/base.html' %}
+{% block title %}{% if obj %}{{ obj }}{% else %}{{ c.novo }}{% endif %}{% endblock %}
+{% block voltar %}<a class="op-link mb-2 inline-block text-sm" href="{% url 'painel:lista' nome %}">{{ c.titulo }}</a>{% endblock %}{% block titulo %}{% if obj %}{{ obj }}{% else %}{{ c.novo }}{% endif %}{% endblock %}
+{% block acoes %}{% if obj %}<form method="post" action="{% url 'painel:excluir' nome obj.pk %}" data-confirmar="Excluir “{{ obj }}”?">{% csrf_token %}<button class="op-btn op-btn--danger op-btn--sm">Excluir</button></form>{% endif %}{% endblock %}
+{% block conteudo %}<form method="post" enctype="multipart/form-data" class="max-w-2xl" data-alteracoes novalidate>{% csrf_token %}<div class="op-panel space-y-5">{% include 'landing_page/partials/_erros.html' %}{% include 'painel/_campos.html' %}</div><button class="op-btn op-btn--primary mt-5">Salvar</button></form>{% endblock %}

@@ -1,0 +1,11 @@
+{% if messages %}
+<div class="fixed inset-x-4 top-24 z-[90] mx-auto flex max-w-md flex-col gap-2 md:left-auto md:right-6 md:mx-0" role="status">
+  {% for message in messages %}
+  <div data-toast class="op-alert animate-surge items-start shadow-soft {% if message.tags == 'error' %}op-alert--bad{% elif message.tags == 'warning' %}op-alert--warn{% else %}op-alert--ok{% endif %}">
+    <i class="bi {% if message.tags == 'error' or message.tags == 'warning' %}bi-exclamation-circle{% else %}bi-check-circle{% endif %} text-lg leading-none" aria-hidden="true"></i>
+    <span class="flex-1">{{ message }}</span>
+    <button type="button" data-toast-close class="-m-2 p-2 leading-none" aria-label="Fechar aviso"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}

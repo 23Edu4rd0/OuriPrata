@@ -1,38 +1,41 @@
+// As cores são variáveis CSS impressas pelo base.html a partir do tema
+// escolhido no painel (loja/tema.py): trocar a paleta não exige recompilar.
+const cor = (nome) => `rgb(var(--${nome}) / <alpha-value>)`;
+const escala = (nome, tons) => Object.fromEntries(tons.map((t) => [t, cor(`${nome}-${t}`)]));
+
 module.exports = {
-    content: [
-        '../templates/**/*.html',
-        '../../templates/**/*.html',
+    content: { files: [
         '../../**/templates/**/*.html',
+        '../../static/assets/js/**/*.js',
+        // Classes dos campos de formulário
+        '../../{loja,painel,accounts}/forms.py',
     ],
+    // Uma classe colada em `%}` ou `{%` não seria reconhecida; as que estão
+    // dentro da tag (classe='...') continuam valendo.
+    transform: { html: (s) => `${s} ${s.replace(/\{%.*?%\}|\{\{.*?\}\}/g, ' ')}` } },
     theme: {
         extend: {
             colors: {
-                cream: { 50: '#fdfaf5', 100: '#f7f2ea', 200: '#f0e8db', 300: '#e8dcc8' },
-                gold:{ 50: '#fdf9ee', 100: '#f8efce', 200: '#f0d98e', 300: '#e8c65a', 400: '#d4a843', 500: '#b8922e', 600: '#9a7821', 700: '#836419' },
-                ink: { DEFAULT: '#241a13', muted: '#6f6259', light: '#8a7d74' },
+                cream: escala('cream', [50, 100, 200, 300]),
+                gold: escala('gold', [50, 100, 200, 300, 400, 500, 600, 700]),
+                ink: cor('ink'),
             },
             fontFamily: {
-                serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
-                sans:  ['Inter', 'system-ui', 'sans-serif'],
+                serif: 'var(--font-titulo)',
+                sans: ['Inter', 'system-ui', 'sans-serif'],
             },
             boxShadow: {
-                soft: '0 18px 50px rgba(36, 26, 19, 0.08)',
-                card: '0 10px 30px rgba(36, 26, 19, 0.06)',
-            },
-            animation: {
-                'fade-up': 'fadeUp 0.6s ease both',
+                soft: '0 18px 50px rgb(var(--ink) / 0.12)',
+                card: '0 8px 24px rgb(var(--ink) / 0.07)',
             },
             keyframes: {
-                fadeUp: {
-                    '0%': { opacity: '0', transform: 'translateY(16px)' },
-                    '100%': { opacity: '1', transform: 'translateY(0)' },
+                surge: {
+                    '0%': { opacity: '0', transform: 'translateY(10px)' },
+                    '100%': { opacity: '1', transform: 'none' },
                 },
             },
+            animation: { surge: 'surge .3s ease both' },
         },
     },
-    plugins: [
-        require('@tailwindcss/forms'),
-        require('@tailwindcss/typography'),
-        require('daisyui'),
-    ],
-}
+    plugins: [require('@tailwindcss/forms')],
+};

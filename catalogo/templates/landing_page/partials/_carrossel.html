@@ -1,0 +1,7 @@
+<div class="relative" data-carousel>
+  <div data-carousel-track class="op-trilho -mx-4 flex snap-x snap-proximity scroll-px-4 gap-4 overflow-x-auto scroll-smooth px-4 pb-1 sm:mx-0 sm:px-0 md:gap-6">
+    {% for product in products %}<div class="w-[62vw] max-w-[260px] shrink-0 snap-start sm:w-[31%] sm:max-w-none lg:w-[calc((100%-4.5rem)/4)]">{% include 'landing_page/partials/product_card.html' %}</div>{% endfor %}
+  </div>
+  <button type="button" data-carousel-prev hidden class="absolute left-0 top-[36%] z-10 hidden h-12 w-12 -translate-x-1/2 items-center justify-center rounded-full bg-white text-ink shadow-soft hover:bg-ink hover:text-white md:flex [&[hidden]]:hidden" aria-label="Peças anteriores"><i class="bi bi-chevron-left" aria-hidden="true"></i></button>
+  <button type="button" data-carousel-next hidden class="absolute right-0 top-[36%] z-10 hidden h-12 w-12 translate-x-1/2 items-center justify-center rounded-full bg-white text-ink shadow-soft hover:bg-ink hover:text-white md:flex [&[hidden]]:hidden" aria-label="Mais peças"><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+</div>

@@ -1,0 +1,8 @@
+{% extends 'base.html' %}
+{% load loja %}
+{% block title %}{{ pagina.title }} — {{ site.brand_name }}{% endblock %}
+{% block meta_description %}{{ pagina.subtitle|default:pagina.title }}{% endblock %}
+{% block content %}
+{% include 'landing_page/partials/_titulo_pagina.html' with titulo=pagina.title texto=pagina.subtitle %}
+<div class="op-container pb-20"><div class="op-prose max-w-[68ch] border-t border-ink/15 pt-8">{{ pagina.body|texto_rico }}<p class="text-sm text-ink/65">Atualizado em {{ pagina.updated_at|date:'d/m/Y' }}. Dúvidas? <a class="op-link" href="{% url 'contact_us' %}">Fale conosco</a>.</p></div></div>
+{% endblock %}

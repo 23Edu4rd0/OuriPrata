@@ -1,0 +1,6 @@
+{% extends 'base.html' %}
+{% block title %}Perguntas frequentes — {{ site.brand_name }}{% endblock %}
+{% block content %}
+{% include 'landing_page/partials/_titulo_pagina.html' with titulo='Perguntas frequentes' %}
+<div class="op-container pb-20"><div class="max-w-3xl">{% include 'landing_page/partials/_perguntas.html' %}<p class="mt-8">Não achou sua resposta? <a class="op-link" href="{% url 'contact_us' %}">Fale conosco</a>.</p></div></div>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% load static %}
+{% if site.try_on_active and peca_provador %}
+<section class="op-section"><div class="op-container"><div class="grid overflow-hidden rounded-3xl bg-ink md:grid-cols-2">
+  <div class="flex flex-col justify-center p-7 md:p-12 lg:p-16">
+    <h2 class="op-h2 text-white">{{ secao.title|default:'Veja em você antes de escolher' }}</h2>
+    <p class="mt-4 max-w-[46ch] leading-relaxed text-white/80 md:text-lg">{{ secao.subtitle }}</p>
+    <p class="mt-5 flex items-center gap-2 text-sm text-white/80"><i class="bi bi-lock" aria-hidden="true"></i>Sua foto não sai do seu aparelho.</p>
+    <a href="{% url 'try_on' %}" class="op-btn op-btn--light mt-7 self-start">Abrir o provador</a>
+  </div>
+  <div class="relative min-h-[320px] bg-cream-200"><img src="{% static 'assets/provador/busto.svg' %}" alt="" loading="lazy" class="absolute inset-0 h-full w-full object-cover object-[50%_30%]"></div>
+</div></div></section>
+{% endif %}

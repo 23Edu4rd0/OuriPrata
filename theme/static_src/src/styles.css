@@ -2,159 +2,127 @@
 @tailwind components;
 @tailwind utilities;
 
+@layer base {
+  /* O atributo vence classes como .flex, que mudariam o display */
+  [hidden] { display: none !important; }
 
-@layer components {
-  /* Velocidade padrão (Desktop/Laptops) */
-  .animate-scroll {
-    animation: scroll-left 25s linear infinite;
+  html { scroll-padding-top: 6rem; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html { scroll-behavior: smooth; }
   }
 
-  /* Velocidade ajustada para Mobile */
-  @media (max-width: 768px) {
-    .animate-scroll {
-      animation-duration: 10s; 
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: .01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: .01ms !important;
     }
   }
-}
 
-@keyframes scroll-left {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
-}
+  body { @apply bg-cream-50 font-sans text-base text-ink/75 antialiased; }
+  h1, h2, h3, h4 { @apply text-ink; text-wrap: balance; }
+  ::selection { @apply bg-gold-200 text-ink; }
 
-/* ---- Controles de formulário: aparência unificada em todo o site ---- */
-
-/* Remove o anel azul nativo apenas dos campos — eles indicam o foco pela
-   borda dourada abaixo. Links e botões mantêm indicador visível (teclado). */
-select:focus, input:focus, textarea:focus,
-select:focus-visible, input:focus-visible, textarea:focus-visible {
-  outline: none;
-}
-
-/* Indicador de foco por teclado para navegação (links, botões, etc.) */
-a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
-  outline: 2px solid #c9973e;
-  outline-offset: 3px;
-  border-radius: 2px;
-}
-
-select, input[type="text"], input[type="number"], input[type="search"],
-input[type="email"], input[type="password"], input[type="tel"], textarea {
-  appearance: none;
-  -webkit-appearance: none;
-  -moz-appearance: none;
-  font-family: inherit;
-  color: #2a2724;
-  transition: border-color .25s, background-color .25s, box-shadow .25s;
-}
-
-/* Seta customizada — substitui o triângulo nativo do sistema.
-
-   O background-size é obrigatório: o plugin @tailwindcss/forms aplica
-   1.5em 1.5em nos selects, o que espremia este SVG de 10x6 dentro de um
-   quadrado que cresce junto com a fonte (24x24 quando o campo vai a 16px
-   no mobile). A seta saía deformada e encostando no texto. */
-select.op-field {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6' fill='none'%3E%3Cpath d='M1 1L5 5L9 1' stroke='%23b08a3e' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 0.9rem center;
-  background-size: 10px 6px;
-  padding-right: 2.25rem;
-  cursor: pointer;
-}
-
-select.op-field::-ms-expand { display: none; }
-
-/* Campo padrão: pílula clara, borda sutil, foco dourado */
-.op-field {
-  background-color: #fff;
-  border: 1px solid rgba(42, 39, 36, .12);
-  border-radius: 9999px;
-  padding: .5rem .95rem;
-  font-size: .78rem;
-  letter-spacing: .01em;
-  line-height: 1.4;
-}
-
-.op-field::placeholder { color: rgba(42, 39, 36, .32); }
-.op-field:hover { border-color: rgba(42, 39, 36, .22); }
-
-.op-field:focus,
-.op-field:focus-visible {
-  border-color: #c9973e;
-  background-color: #fff;
-  box-shadow: 0 0 0 3px rgba(201, 151, 62, .12);
-}
-
-/* Variante retangular para formulários longos (consulta, cadastro) */
-.op-field--block {
-  border-radius: .75rem;
-  width: 100%;
-  padding: .7rem 1rem;
-  font-size: .875rem;
-}
-
-select.op-field--block { background-position: right 1rem center; padding-right: 2.5rem; }
-
-textarea.op-field--block { border-radius: .75rem; resize: vertical; min-height: 7rem; }
-
-/* Opções do dropdown aberto (respeitado por Firefox e Chromium no Linux) */
-select.op-field option { background: #fff; color: #2a2724; padding: .5rem; }
-
-/* Autofill do Chrome pinta o campo de amarelo — neutraliza */
-input:-webkit-autofill,
-input:-webkit-autofill:focus {
-  -webkit-box-shadow: 0 0 0 40px #fff inset;
-  -webkit-text-fill-color: #2a2724;
-}
-
-/* Remove as setinhas de input[type=number] */
-input[type="number"]::-webkit-outer-spin-button,
-input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-input[type="number"] { -moz-appearance: textfield; }
-
-/* Ajustes de toque, só em telas pequenas — o desktop mantém a tipografia
-   miúda e discreta que a identidade da marca pede. */
-@media (max-width: 767px) {
-  /* O Safari do iPhone dá zoom na página sempre que o usuário toca num campo
-     com fonte menor que 16px, e depois não volta sozinho. Os campos do site
-     estavam entre 12px e 13px, então toda busca e todo filtro deixavam a
-     página torta. 16px é o limiar exato que desliga esse comportamento.
-
-     A classe entra no seletor porque .op-field também define font-size: vir
-     depois no arquivo não basta, um seletor de elemento perde para uma classe
-     na especificidade. */
-  input[type="text"],
-  input[type="search"],
-  input[type="number"],
-  input[type="email"],
-  input[type="tel"],
-  input[type="password"],
-  select,
-  textarea,
-  .op-field,
-  .op-field--block {
-    font-size: 16px;
+  /* Foco sempre visível para quem navega pelo teclado */
+  a:focus-visible, button:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
+    @apply outline outline-2 outline-offset-2 outline-gold-600;
   }
 
-  /* Alvos de toque: o mínimo recomendado é 44px (Apple HIG). Os campos
-     estavam com 24px a 35px de altura, o que faz errar o toque. */
-  input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]),
-  select,
-  textarea {
-    min-height: 44px;
+  [type='checkbox'], [type='radio'] {
+    @apply h-5 w-5 border-ink/30 text-gold-700 focus:ring-gold-600 focus:ring-offset-0;
   }
 
-  /* Botões só de ícone (menu, busca, fechar) tinham 32px a 40px. */
-  button,
-  a[role="button"] {
-    min-height: 44px;
-  }
+  /* As setinhas atrapalham mais do que ajudam em preço e estoque */
+  input[type='number'] { -moz-appearance: textfield; }
+  input[type='number']::-webkit-outer-spin-button,
+  input[type='number']::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+}
 
-  /* Links dentro de texto corrido não devem esticar por causa da regra
-     acima — só os que funcionam como botão. */
-  button.inline,
-  button[data-inline] {
-    min-height: 0;
+@layer components {
+  .op-container { @apply mx-auto w-full max-w-[1320px] px-4 sm:px-6 lg:px-10; }
+  .op-section { @apply py-14 md:py-20; }
+
+  .op-h1 { @apply font-serif text-[2.35rem] font-medium leading-[1.08] tracking-[-.01em] md:text-5xl; }
+  .op-h2 { @apply font-serif text-[2rem] font-medium leading-[1.12] tracking-[-.01em] md:text-[2.6rem]; }
+  .op-h3 { @apply font-serif text-2xl font-medium leading-tight; }
+  .op-lead { @apply max-w-[60ch] text-base leading-relaxed text-ink/75 md:text-lg; }
+
+  .op-btn {
+    @apply inline-flex min-h-[48px] cursor-pointer items-center justify-center gap-2 rounded-full border border-transparent px-7 py-2.5 text-center text-[.95rem] font-medium leading-tight transition-colors duration-200;
+  }
+  .op-btn:disabled { @apply cursor-not-allowed opacity-45; }
+  .op-btn--primary { @apply bg-gold-700 text-white hover:bg-ink; }
+  .op-btn--dark { @apply bg-ink text-white hover:bg-gold-700; }
+  .op-btn--light { @apply bg-white text-ink hover:bg-gold-100; }
+  .op-btn--ghost { @apply border-ink/25 bg-transparent text-ink hover:border-ink hover:bg-ink hover:text-white; }
+  .op-btn--danger { @apply border-red-300 bg-white text-red-800 hover:border-red-700 hover:bg-red-700 hover:text-white; }
+  .op-btn--sm { @apply min-h-[40px] px-4 py-1.5 text-sm; }
+
+  .op-link { @apply font-medium text-gold-700 underline decoration-gold-300 underline-offset-4 transition-colors hover:text-ink hover:decoration-ink; }
+  .op-icon-btn { @apply relative inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-xl text-ink transition-colors hover:bg-ink/5; }
+  .op-count { @apply absolute right-0.5 top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-gold-700 px-1 text-[11px] font-semibold leading-none text-white; }
+
+  .op-panel { @apply rounded-2xl border border-ink/10 bg-white p-5 md:p-7; }
+  .op-badge { @apply inline-flex items-center gap-1 rounded-full bg-ink/[.06] px-2.5 py-1 text-xs font-medium leading-none text-ink/80; }
+  .op-badge--ok { @apply bg-emerald-100 text-emerald-900; }
+  .op-badge--warn { @apply bg-amber-100 text-amber-900; }
+  .op-badge--bad { @apply bg-red-100 text-red-900; }
+  .op-badge--gold { @apply bg-gold-100 text-gold-700; }
+
+  .op-alert { @apply flex gap-3 rounded-xl border border-ink/10 bg-cream-100 p-4 text-sm leading-relaxed text-ink; }
+  .op-alert--warn { @apply border-amber-300 bg-amber-50 text-amber-950; }
+  .op-alert--bad { @apply border-red-300 bg-red-50 text-red-950; }
+  .op-alert--ok { @apply border-emerald-300 bg-emerald-50 text-emerald-950; }
+
+  .op-label { @apply mb-1.5 block text-sm font-medium text-ink; }
+  .op-help { @apply mt-1.5 text-[.8rem] leading-snug text-ink/65; }
+  .op-error { @apply mt-1.5 text-sm font-medium text-red-800; }
+
+  /* Campos: 16px evita o zoom automático do Safari no iPhone */
+  .op-field {
+    @apply min-h-[48px] rounded-xl border border-ink/25 bg-white px-4 py-2.5 text-base text-ink transition-colors placeholder:text-ink/45 hover:border-ink/45 focus:border-gold-600 focus:outline-none focus:ring-2 focus:ring-gold-600/30;
+  }
+  .op-field--block { @apply w-full; }
+  textarea.op-field { @apply min-h-[7rem] resize-y; }
+  .op-field[aria-invalid='true'] { @apply border-red-700; }
+  select.op-field {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6' fill='none'%3E%3Cpath d='M1 1L5 5L9 1' stroke='%23555' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-position: right 1rem center;
+    background-size: 10px 6px;
+    padding-right: 2.5rem;
+  }
+  input[type='color'].op-field { @apply h-12 w-24 cursor-pointer p-1.5; }
+  input[type='file']:not(.sr-only) { @apply w-full cursor-pointer text-sm text-ink/80; }
+  input[type='file']::file-selector-button { @apply mr-3 cursor-pointer rounded-full border border-solid border-ink/25 bg-white px-4 py-2 text-sm font-medium text-ink hover:border-ink; }
+
+  /* Textos escritos no painel */
+  .op-prose { @apply text-base leading-[1.75] text-ink/80; }
+  .op-prose > * + * { @apply mt-5; }
+  .op-prose h2 { @apply mt-10 font-serif text-[1.7rem] font-medium leading-tight text-ink; }
+  .op-prose ul { @apply list-disc space-y-2 pl-5 marker:text-gold-600; }
+  .op-prose strong { @apply font-semibold text-ink; }
+
+  .op-chip { @apply inline-flex min-h-[40px] shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-ink/20 bg-white px-4 text-sm font-medium text-ink transition-colors hover:border-ink; }
+  .op-chip--on { @apply border-ink bg-ink text-white; }
+
+  .op-trilho { scrollbar-width: none; }
+  .op-trilho::-webkit-scrollbar { display: none; }
+
+  /* Campo isca para robôs: fora da tela, mas presente no HTML */
+  .op-isca { position: absolute; left: -9999px; height: 1px; width: 1px; overflow: hidden; }
+
+  /* Tabelas do painel viram cartões no celular */
+  .op-tabela { @apply w-full border-collapse text-left text-sm text-ink; }
+  .op-tabela th { @apply border-b border-ink/15 px-3 py-3 text-xs font-semibold text-ink/65; }
+  .op-tabela td { @apply border-b border-ink/10 px-3 py-3 align-middle; }
+  .op-tabela tr:last-child td { @apply border-b-0; }
+  @media (max-width: 767px) {
+    .op-tabela thead { @apply sr-only; }
+    .op-tabela tr { @apply block border-b border-ink/10 py-3; }
+    .op-tabela tr:last-child { @apply border-b-0; }
+    .op-tabela td { @apply flex items-center justify-between gap-4 border-0 px-0 py-1.5 text-right; }
+    .op-tabela td[data-rotulo]::before { content: attr(data-rotulo); @apply shrink-0 text-xs text-ink/65; }
+    .op-tabela td.op-tabela__titulo { @apply text-left text-base font-medium; }
   }
 }

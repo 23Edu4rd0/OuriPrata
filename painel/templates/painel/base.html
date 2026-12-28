@@ -1,0 +1,29 @@
+{% load static tailwind_tags %}<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+  <title>{% block title %}Painel{% endblock %} — {{ site.brand_name }}</title>
+  <link rel="icon" href="{% static 'assets/landing_page/favicon.svg' %}" type="image/svg+xml">
+  <link rel="stylesheet" href="{% static 'vendor/fonts/fonts.css' %}"><link rel="stylesheet" href="{% static 'vendor/bootstrap-icons/bootstrap-icons.min.css' %}">
+  {% tailwind_css %}<style nonce="{{ csp_nonce }}">:root{ {{ site.css_vars|safe }} }</style>
+</head>
+<body class="bg-cream-100">
+  {% csrf_token %}
+  <a href="#conteudo" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-ink focus:px-5 focus:py-3 focus:text-white">Ir para o conteúdo</a>
+  <header class="sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-ink/10 bg-cream-50 px-4 lg:hidden">
+    <button type="button" id="navToggle" class="op-icon-btn -ml-2" aria-label="Abrir menu" aria-expanded="false" aria-controls="navDrawer"><i class="bi bi-list text-2xl" aria-hidden="true"></i></button>
+    <a href="{% url 'painel:inicio' %}" class="font-serif text-xl font-semibold text-ink">{{ site.brand_name }}</a>
+    <a href="{% url 'home' %}" class="op-link ml-auto text-sm">Ver site</a>
+  </header>
+  <dialog id="navDrawer" class="m-0 h-dvh max-h-none w-[86vw] max-w-[300px] bg-cream-50 p-0 text-ink backdrop:bg-ink/50" aria-label="Menu do painel"><div class="flex justify-end p-2"><button type="button" id="drawerClose" class="op-icon-btn" aria-label="Fechar menu"><i class="bi bi-x-lg text-lg" aria-hidden="true"></i></button></div>{% include 'painel/_menu.html' %}</dialog>
+  <div class="lg:grid lg:grid-cols-[252px_1fr]">
+    <aside class="sticky top-0 hidden h-dvh overflow-y-auto border-r border-ink/10 bg-cream-50 pt-6 lg:block"><a href="{% url 'painel:inicio' %}" class="mb-3 block px-6 font-serif text-2xl font-semibold text-ink">{{ site.brand_name }}</a>{% include 'painel/_menu.html' %}</aside>
+    <main id="conteudo" tabindex="-1" class="min-w-0 px-4 py-6 outline-none sm:px-6 lg:px-10 lg:py-9"><div class="mx-auto max-w-5xl">
+      <div class="mb-7 flex flex-wrap items-start justify-between gap-4"><div>{% block voltar %}{% endblock %}<h1 class="font-serif text-[2rem] font-medium leading-tight">{% block titulo %}{% endblock %}</h1>{% block descricao %}{% endblock %}</div><div class="flex flex-wrap gap-2">{% block acoes %}{% endblock %}</div></div>
+      {% block conteudo %}{% endblock %}
+    </div></main>
+  </div>
+  {% include 'landing_page/partials/_mensagens.html' %}
+  <script src="{% static 'assets/js/base.js' %}" defer></script><script src="{% static 'assets/js/painel.js' %}" defer></script>
+</body>
+</html>

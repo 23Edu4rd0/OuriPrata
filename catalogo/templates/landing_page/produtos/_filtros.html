@@ -1,0 +1,26 @@
+<form method="get" id="filtros" class="space-y-7">
+  {% if is_search %}<input type="hidden" name="q" value="{{ search_query }}">{% if categoria_busca %}<input type="hidden" name="categoria" value="{{ categoria_busca }}">{% endif %}{% endif %}
+  <div><label for="ordenar" class="op-label">Ordenar por</label>
+    <select name="ordenar" id="ordenar" class="op-field op-field--block">
+      <option value="">{% if is_search %}Mais relevantes{% else %}Padrão{% endif %}</option>
+      <option value="recentes" {% if filtros.ordenar == 'recentes' %}selected{% endif %}>Mais recentes</option>
+      {% if precos_visiveis %}<option value="preco_asc" {% if filtros.ordenar == 'preco_asc' %}selected{% endif %}>Menor preço</option><option value="preco_desc" {% if filtros.ordenar == 'preco_desc' %}selected{% endif %}>Maior preço</option>{% endif %}
+    </select></div>
+  {% if precos_visiveis %}
+  <fieldset><legend class="op-label">Preço (R$)</legend><div class="flex items-center gap-2">
+    <input type="text" inputmode="decimal" name="preco_min" value="{{ filtros.preco_min }}" placeholder="Mínimo" aria-label="Preço mínimo" class="op-field w-full min-w-0"><span aria-hidden="true">a</span>
+    <input type="text" inputmode="decimal" name="preco_max" value="{{ filtros.preco_max }}" placeholder="Máximo" aria-label="Preço máximo" class="op-field w-full min-w-0"></div></fieldset>
+  {% endif %}
+  {% if materials %}<fieldset><legend class="op-label">Material</legend><div class="space-y-3">
+    {% for m in materials %}<label class="flex cursor-pointer items-center gap-3 text-ink"><input type="checkbox" name="material" value="{{ m.id }}" {% if m.id|stringformat:'s' in filtros.materiais %}checked{% endif %}>{{ m.name }}</label>{% endfor %}</div></fieldset>{% endif %}
+  {% if occasions %}<div><label for="ocasiao" class="op-label">Ocasião</label><select name="ocasiao" id="ocasiao" class="op-field op-field--block"><option value="">Todas</option>
+    {% for o in occasions %}<option value="{{ o.id }}" {% if filtros.ocasiao == o.id|stringformat:'s' %}selected{% endif %}>{{ o.name }}</option>{% endfor %}</select></div>{% endif %}
+  <div><label for="genero" class="op-label">Para quem</label><select name="genero" id="genero" class="op-field op-field--block"><option value="">Todos</option>
+    {% for v, r in gender_choices %}<option value="{{ v }}" {% if filtros.genero == v %}selected{% endif %}>{{ r }}</option>{% endfor %}</select></div>
+  <div class="space-y-3">
+    {% if precos_visiveis and not is_promotions %}<label class="flex cursor-pointer items-center gap-3 text-ink"><input type="checkbox" name="promocao" value="1" {% if filtros.promocao %}checked{% endif %}>Só em promoção</label>{% endif %}
+    <label class="flex cursor-pointer items-center gap-3 text-ink"><input type="checkbox" name="disponivel" value="1" {% if filtros.disponivel %}checked{% endif %}>Só disponíveis</label>
+  </div>
+  <div class="flex flex-wrap gap-2"><button class="op-btn op-btn--dark op-btn--sm flex-1">Aplicar</button>
+    {% if filtros.ativos %}<a href="?{% if search_query %}q={{ search_query|urlencode }}{% endif %}" class="op-btn op-btn--ghost op-btn--sm">Limpar</a>{% endif %}</div>
+</form>

@@ -1,0 +1,7 @@
+{% if vantagens %}
+<section class="border-b border-ink/10 bg-cream-100" aria-label="Vantagens">
+  <ul class="op-container op-trilho flex gap-x-10 gap-y-3 overflow-x-auto py-5 md:flex-wrap md:justify-between">
+    {% for v in vantagens %}<li class="flex shrink-0 items-center gap-2.5 text-[.95rem] font-medium text-ink"><i class="bi bi-{{ v.icon }} text-lg text-gold-700" aria-hidden="true"></i>{{ v.text }}</li>{% endfor %}
+  </ul>
+</section>
+{% endif %}
