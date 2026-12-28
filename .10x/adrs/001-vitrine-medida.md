@@ -31,8 +31,8 @@ lento e não perder dados.
 ## Consequências
 - **Bom:** nenhum serviço novo, nenhum dado pessoal novo, painel com o número que decide a venda online.
 - **Ruim:** o backup depende de alguém baixar. Quem bloqueia JavaScript não é contado.
-- **Riscos:** o zip tem dados de clientes: só o dono baixa, com senha e código. Tokens vão cifrados e as
-  chaves da segunda etapa ficam de fora. Restaurar exige a mesma `FIELD_ENCRYPTION_KEY`.
+- **Riscos:** o zip tem dados de clientes: só o dono baixa, com senha e código. Chaves de serviços
+  saem em branco e a segunda etapa fica de fora: as duas são cadastradas de novo depois de restaurar.
 
 ## Dependências
 O volume único impede mais de uma cópia do site. Se isso for necessário, as fotos precisam sair do disco.
