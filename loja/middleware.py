@@ -30,8 +30,8 @@ class SegurancaMiddleware:
             resposta['X-Robots-Tag'] = 'noindex'
         # A câmera é usada só pelo provador, na própria página.
         resposta.setdefault(
-            'Permissions-Policy',
-            'camera=(self), microphone=(), geolocation=(), payment=(), usb=()')
+            'Permissions-Policy', 'camera=(self), microphone=(), geolocation=(), payment=(), usb=()'
+        )
         return resposta
 
     @staticmethod

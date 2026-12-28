@@ -79,14 +79,23 @@ def profile(request):
         messages.success(request, 'Dados atualizados.')
         return redirect('profile')
     publicados = Product.objects.published()
-    favoritos = publicados.filter(wishlisted_by__user=request.user).order_by(
-        '-wishlisted_by__created_at').for_cards()
-    vistos = BrowsingHistory.objects.filter(
-        user=request.user, product__is_active=True).values_list('product_id', flat=True)[:10]
+    favoritos = (
+        publicados.filter(wishlisted_by__user=request.user).order_by('-wishlisted_by__created_at').for_cards()
+    )
+    vistos = BrowsingHistory.objects.filter(user=request.user, product__is_active=True).values_list(
+        'product_id', flat=True
+    )[:10]
     por_id = publicados.for_cards().in_bulk(list(vistos))
-    return render(request, 'accounts/profile.html', {
-        'form': form, 'pedidos': request.user.orders.all()[:20], 'wishlist': favoritos,
-        'history': [por_id[i] for i in vistos if i in por_id]})
+    return render(
+        request,
+        'accounts/profile.html',
+        {
+            'form': form,
+            'pedidos': request.user.orders.all()[:20],
+            'wishlist': favoritos,
+            'history': [por_id[i] for i in vistos if i in por_id],
+        },
+    )
 
 
 @login_required
@@ -97,8 +106,9 @@ def delete_account(request):
         messages.error(request, 'Contas da equipe são removidas pela tela Equipe do painel.')
         return redirect('profile')
     form = ExcluirContaForm(request.POST or None)
-    abertos = request.user.orders.filter(status__in=[
-        Order.PENDING, Order.PAID, Order.PREPARING, Order.SHIPPED]).exists()
+    abertos = request.user.orders.filter(
+        status__in=[Order.PENDING, Order.PAID, Order.PREPARING, Order.SHIPPED]
+    ).exists()
     if request.method == 'POST' and not abertos and form.is_valid():
         if not permitido('confirmar-senha', request.user.pk, 6, 900):
             form.add_error('senha', 'Muitas tentativas. Aguarde 15 minutos.')
@@ -137,8 +147,11 @@ def sync_wishlist(request):
     if isinstance(slugs, list):
         slugs = [s for s in slugs[:200] if isinstance(s, str)]
         Wishlist.objects.bulk_create(
-            [Wishlist(user=request.user, product=p, created_at=timezone.now())
-             for p in Product.objects.published().filter(slug__in=slugs)],
-            ignore_conflicts=True)
+            [
+                Wishlist(user=request.user, product=p, created_at=timezone.now())
+                for p in Product.objects.published().filter(slug__in=slugs)
+            ],
+            ignore_conflicts=True,
+        )
     todos = Wishlist.objects.filter(user=request.user, product__is_active=True)
     return JsonResponse({'slugs': list(todos.values_list('product__slug', flat=True))})

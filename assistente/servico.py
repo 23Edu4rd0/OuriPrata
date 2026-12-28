@@ -84,9 +84,15 @@ def _com_ia(pergunta, historico, cfg):
 
     for _ in range(MAX_RODADAS):
         r = cliente.beta.messages.create(
-            model=cfg.ai_model, max_tokens=4000, system=sistema,
-            tools=ferramentas.DEFINICOES, messages=mensagens,
-            cache_control={'type': 'ephemeral'}, output_config={'effort': 'low'}, **extras)
+            model=cfg.ai_model,
+            max_tokens=4000,
+            system=sistema,
+            tools=ferramentas.DEFINICOES,
+            messages=mensagens,
+            cache_control={'type': 'ephemeral'},
+            output_config={'effort': 'low'},
+            **extras,
+        )
         if r.stop_reason != 'tool_use':
             break
         mensagens.append({'role': 'assistant', 'content': r.content})
@@ -126,6 +132,7 @@ def _montar(texto, vistas):
 
 # --- Modo básico ------------------------------------------------------------
 
+
 def _parecida(pergunta):
     """Pergunta frequente com mais palavras em comum, se for bem parecida."""
     termos = set(interpretar(pergunta).termos)
@@ -135,7 +142,8 @@ def _parecida(pergunta):
         comuns = len(termos & palavras)
         if palavras and comuns / len(palavras) > nota:
             melhor, nota = f, comuns / len(palavras)
-    return melhor if nota >= 0.5 else None  # noqa: PLR2004
+    # Metade não basta: "anel de prata" não é "a prata escurece?".
+    return melhor if nota > 0.5 else None  # noqa: PLR2004
 
 
 def _basico(pergunta):
@@ -153,29 +161,38 @@ def _basico(pergunta):
             partes.append('Cupons valendo: ' + '; '.join(f'{c.code} ({c.label})' for c in cupons) + '.')
         if pecas:
             partes.append('Estas peças estão em promoção:')
-        return Resposta(' '.join(partes) or 'No momento não há promoção nem cupom ativo.' + contato,
-                        pecas[:MAX_PECAS])
+        return Resposta(
+            ' '.join(partes) or 'No momento não há promoção nem cupom ativo.' + contato, pecas[:MAX_PECAS]
+        )
     faq = _parecida(pergunta)
     if faq:
         return Resposta(faq.answer)
     if tem('horario', 'endereco', 'onde fica', 'telefone', 'whatsapp', 'contato', 'loja fisica'):
-        partes = [f'Atendemos {site.opening_hours[0].lower()}{site.opening_hours[1:]}.'
-                  if site.opening_hours else '',
-                  f'Estamos em {site.address}, {site.city}.' if site.address else '',
-                  f'WhatsApp: {site.whatsapp_display}.' if site.whatsapp else '']
+        partes = [
+            f'Atendemos {site.opening_hours[0].lower()}{site.opening_hours[1:]}.'
+            if site.opening_hours
+            else '',
+            f'Estamos em {site.address}, {site.city}.' if site.address else '',
+            f'WhatsApp: {site.whatsapp_display}.' if site.whatsapp else '',
+        ]
         return Resposta(' '.join(p for p in partes if p))
     if tem('frete', 'entrega', 'envia', 'prazo', 'pagamento', 'pagar', 'parcel'):
         info = ferramentas.informacoes()
         if info['venda_online']:
             entregas = '; '.join(f'{e["nome"]} ({e["prazo"]})' for e in info['entrega'])
-            return Resposta(f'Pagamento: {", ".join(info["pagamento"])}. Entrega: {entregas}. '
-                            'O valor exato aparece ao informar o CEP na finalização.')
-        return Resposta('A compra é combinada pelo WhatsApp, com pagamento e envio acertados na '
-                        'conversa.' + contato)
+            return Resposta(
+                f'Pagamento: {", ".join(info["pagamento"])}. Entrega: {entregas}. '
+                'O valor exato aparece ao informar o CEP na finalização.'
+            )
+        return Resposta(
+            'A compra é combinada pelo WhatsApp, com pagamento e envio acertados na conversa.' + contato
+        )
     pecas = ferramentas.buscar_pecas(pergunta)
     if pecas:
         return Resposta('Encontrei estas opções:', pecas[:MAX_PECAS])
     if tem('oi', 'ola', 'bom dia', 'boa tarde', 'boa noite'):
         return Resposta(site.assistant_greeting)
-    return Resposta('Não encontrei uma peça com essas palavras. Tente dizer o tipo e o material, '
-                    'como “anel de prata até 200”.' + contato)
+    return Resposta(
+        'Não encontrei uma peça com essas palavras. Tente dizer o tipo e o material, '
+        'como “anel de prata até 200”.' + contato
+    )

@@ -21,9 +21,9 @@ def perguntar(request):
         raise Http404
     try:
         pergunta = json.loads(request.body[:4000]).get('message', '')
-    except (ValueError, AttributeError):
+    except (ValueError, AttributeError, RecursionError):
         pergunta = ''
-    pergunta = pergunta.strip()[:MAX_PERGUNTA] if isinstance(pergunta, str) else ''
+    pergunta = pergunta.replace('\x00', '').strip()[:MAX_PERGUNTA] if isinstance(pergunta, str) else ''
     if not pergunta:
         return JsonResponse({'error': 'Escreva sua pergunta.'}, status=400)
     ip = ip_do_cliente(request)
@@ -40,9 +40,13 @@ def perguntar(request):
     precos = site.show_prices or vendas_abertas(site)
     return JsonResponse({
         'text': r.texto,
-        'products': [{
-            'name': p.name, 'url': p.get_absolute_url(),
-            'image': p.image.url if p.image else '',
-            'price': (brl(p.current_price) or 'Consulte') if precos else '',
-        } for p in r.pecas],
+        'products': [
+            {
+                'name': p.name,
+                'url': p.get_absolute_url(),
+                'image': p.image.url if p.image else '',
+                'price': (brl(p.current_price) or 'Consulte') if precos else '',
+            }
+            for p in r.pecas
+        ],
     })

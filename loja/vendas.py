@@ -12,14 +12,26 @@ def requisitos(site=None):
     donos = get_user_model().objects.filter(is_superuser=True, is_active=True)
     return [
         ('Cadastrar a conta que recebe os pagamentos', PaymentConfig.load().ready, 'painel:pagamentos'),
-        ('Informar razão social (ou nome) e CNPJ/CPF',
-         bool(site.legal_name and site.legal_document), 'painel:contato'),
-        ('Informar e-mail, WhatsApp e endereço de contato',
-         bool(site.email and site.whatsapp and site.address and site.city), 'painel:contato'),
-        ('Cadastrar pelo menos uma forma de entrega',
-         ShippingOption.objects.filter(is_active=True).exists(), 'painel:entregas'),
-        ('Ativar a verificação em duas etapas',
-         TOTPDevice.objects.filter(user__in=donos, confirmed=True).exists(), 'painel:seguranca'),
+        (
+            'Informar razão social (ou nome) e CNPJ/CPF',
+            bool(site.legal_name and site.legal_document),
+            'painel:contato',
+        ),
+        (
+            'Informar e-mail, WhatsApp e endereço de contato',
+            bool(site.email and site.whatsapp and site.address and site.city),
+            'painel:contato',
+        ),
+        (
+            'Cadastrar pelo menos uma forma de entrega',
+            ShippingOption.objects.filter(is_active=True).exists(),
+            'painel:entregas',
+        ),
+        (
+            'Ativar a verificação em duas etapas',
+            TOTPDevice.objects.filter(user__in=donos, confirmed=True).exists(),
+            'painel:seguranca',
+        ),
     ]
 
 

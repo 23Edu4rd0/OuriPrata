@@ -47,10 +47,17 @@ def normalizar(texto):
 def singular(p):
     if len(p) <= 3:  # noqa: PLR2004
         return p
-    for fim, troca in (('oes', 'ao'), ('aes', 'ao'), ('eis', 'el'), ('ais', 'al'),
-                       ('ns', 'm'), ('res', 'r'), ('zes', 'z')):
+    for fim, troca in (
+        ('oes', 'ao'),
+        ('aes', 'ao'),
+        ('eis', 'el'),
+        ('ais', 'al'),
+        ('ns', 'm'),
+        ('res', 'r'),
+        ('zes', 'z'),
+    ):
         if p.endswith(fim):
-            return p[:-len(fim)] + troca
+            return p[: -len(fim)] + troca
     return p[:-1] if p.endswith('s') and not p.endswith('ss') else p
 
 
@@ -94,7 +101,7 @@ def interpretar(texto):
             c.preco_max = _valor(m)
         else:
             c.preco_min = _valor(m)
-        texto = texto[:m.start()] + ' ' + texto[m.end():]
+        texto = texto[: m.start()] + ' ' + texto[m.end() :]
     c.termos = [t for t in _termos(texto) if t not in VAZIAS]
     return c
 
@@ -140,9 +147,8 @@ def _ranquear(termos, docs):
 def buscar(texto, base=None):
     """Devolve (peças em ordem de relevância, Consulta interpretada)."""
     consulta = interpretar(texto)
-    produtos = (base if base is not None else Product.objects.published())
-    produtos = produtos.with_effective_price().for_cards().select_related(
-        'category', 'material', 'occasion')
+    produtos = base if base is not None else Product.objects.published()
+    produtos = produtos.with_effective_price().for_cards().select_related('category', 'material', 'occasion')
     if consulta.preco_min is not None:
         produtos = produtos.filter(effective_price__gte=consulta.preco_min)
     if consulta.preco_max is not None:

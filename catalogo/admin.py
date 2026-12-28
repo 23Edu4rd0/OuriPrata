@@ -41,8 +41,14 @@ class ReviewInline(admin.TabularInline):
 class ProductAdmin(admin.ModelAdmin):
     inlines = [ProductImageInline, ProductVariantInline, ReviewInline]
     list_display = (
-        'name', 'price', 'promo_price', 'em_promocao',
-        'stock_quantity', 'featured', 'category', 'material',
+        'name',
+        'price',
+        'promo_price',
+        'em_promocao',
+        'stock_quantity',
+        'featured',
+        'category',
+        'material',
     )
     list_editable = ('promo_price',)
     search_fields = ('name', 'description')

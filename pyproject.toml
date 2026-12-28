@@ -11,14 +11,14 @@ authors = [{ name = "23Edu4rd0", email = "eduardo.vchaves23@gmail.com" }]
 requires-python = ">=3.12,<4.0"
 
 dependencies = [
-    "django (>=6.0.7,<7.0.0)",
+    "django (>=6.0.10,<6.1.0)",
     "django-tailwind (>=4.5.0,<5.0.0)",
     "django-browser-reload (>=1.21.0,<2.0.0)",
     "gunicorn (>=23.0.0,<24.0.0)",
     "whitenoise (>=6.9.0,<7.0.0)",
     "dj-database-url (>=3.0.1,<4.0.0)",
     "psycopg2-binary (>=2.9.10,<3.0.0)",
-    "pillow (>=11.3.0,<12.0.0)",
+    "pillow (>=13.0.0,<14.0.0)",
     "python-dotenv (>=1.1.1,<2.0.0)",
     "cryptography (>=46.0.0,<52.0.0)",
     "segno (>=1.6.6,<2.0.0)",
@@ -55,13 +55,19 @@ format = 'ruff format .'
 pos_format = 'ruff check . --fix'
 
 [tool.ruff]
-line-length = 79
+line-length = 110
 extend-exclude = ['migrations']
 
 
 [tool.ruff.lint]
 preview = true
 select = ['I', 'F', 'E', 'W', 'PL', 'PT']
+# Limites de contagem e métodos sem `self`: o Django pede muitos deles.
+ignore = ['PLR6301', 'PLR0911', 'PLR0912', 'PLR0913', 'PLR0917', 'PLW0717', 'PLR2004']
+
+[tool.ruff.lint.per-file-ignores]
+# unittest do Django, não pytest
+'tests/*' = ['PT', 'PLR2004']
 
 [tool.ruff.format]
 preview = true

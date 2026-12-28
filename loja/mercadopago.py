@@ -23,9 +23,13 @@ class MercadoPagoErro(Exception):
 
 def _chamar(metodo, caminho, token, **kwargs):
     try:
-        r = httpx.request(metodo, f'{API}{caminho}', timeout=10,
-                          headers={'Authorization': f'Bearer {token}',
-                                   **kwargs.pop('headers', {})}, **kwargs)
+        r = httpx.request(
+            metodo,
+            f'{API}{caminho}',
+            timeout=10,
+            headers={'Authorization': f'Bearer {token}', **kwargs.pop('headers', {})},
+            **kwargs,
+        )
         r.raise_for_status()
         return r.json()
     except (httpx.HTTPError, ValueError) as erro:
@@ -44,10 +48,15 @@ def criar_preferencia(pedido, token, url_pedido, url_webhook, nome_loja):
     # Um item com o total: cupom, frete e desconto já foram aplicados aqui, e
     # o Mercado Pago não aceita item negativo.
     dados = {
-        'items': [{
-            'id': pedido.code, 'title': f'Pedido {pedido.code} — {nome_loja}',
-            'quantity': 1, 'currency_id': 'BRL', 'unit_price': float(pedido.total),
-        }],
+        'items': [
+            {
+                'id': pedido.code,
+                'title': f'Pedido {pedido.code} — {nome_loja}',
+                'quantity': 1,
+                'currency_id': 'BRL',
+                'unit_price': float(pedido.total),
+            }
+        ],
         'payer': {'name': pedido.customer_name, 'email': pedido.customer_email},
         'external_reference': str(pedido.public_id),
         'back_urls': {k: url_pedido for k in ('success', 'pending', 'failure')},
@@ -57,8 +66,13 @@ def criar_preferencia(pedido, token, url_pedido, url_webhook, nome_loja):
     }
     if url_pedido.startswith('https://'):
         dados['auto_return'] = 'approved'
-    resposta = _chamar('POST', '/checkout/preferences', token, json=dados,
-                       headers={'X-Idempotency-Key': str(pedido.public_id)})
+    resposta = _chamar(
+        'POST',
+        '/checkout/preferences',
+        token,
+        json=dados,
+        headers={'X-Idempotency-Key': str(pedido.public_id)},
+    )
     destino = resposta.get('init_point', '')
     if not destino.startswith('https://'):
         raise MercadoPagoErro('Resposta sem link de pagamento.')
@@ -66,21 +80,19 @@ def criar_preferencia(pedido, token, url_pedido, url_webhook, nome_loja):
 
 
 def buscar_pagamento(payment_id, token):
-    if not str(payment_id).isdigit():
+    if not str(payment_id).isdecimal():
         raise MercadoPagoErro('Identificador de pagamento inválido.')
     return _chamar('GET', f'/v1/payments/{payment_id}', token)
 
 
 def pagamentos_do_pedido(pedido, token):
-    dados = _chamar('GET', '/v1/payments/search', token,
-                    params={'external_reference': str(pedido.public_id)})
+    dados = _chamar('GET', '/v1/payments/search', token, params={'external_reference': str(pedido.public_id)})
     return dados.get('results', [])
 
 
 def assinatura_valida(segredo, cabecalho, request_id, data_id):
     """Confere o x-signature: "ts=...,v1=<hmac>"."""
-    partes = dict(
-        p.strip().split('=', 1) for p in (cabecalho or '').split(',') if '=' in p)
+    partes = dict(p.strip().split('=', 1) for p in (cabecalho or '').split(',') if '=' in p)
     ts, v1 = partes.get('ts', ''), partes.get('v1', '')
     if not (segredo and ts and v1 and data_id):
         return False

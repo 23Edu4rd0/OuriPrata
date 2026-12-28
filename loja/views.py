@@ -20,7 +20,7 @@ from .forms import CheckoutForm, ConsultaForm, ContatoForm
 from .limites import ip_do_cliente, permitido
 from .models import Coupon, Order, OrderEvent, PaymentConfig, ShippingOption, SiteConfig
 from .pedidos import PedidoErro, aplicar_pagamento_mp, cancelar_vencidos, criar_pedido
-from .precos import cotar, normalizar_itens
+from .precos import cotar, limpo, normalizar_itens
 from .vendas import vendas_abertas
 
 logger = logging.getLogger(__name__)
@@ -38,11 +38,15 @@ def url_absoluta(request, caminho):
 
 # --- Carrinho ---------------------------------------------------------------
 
+
 def cart_page(request):
     cancelar_vencidos()
     abertas = vendas_abertas()
-    return render(request, 'landing_page/carrinho/cart.html', {
-        'cupons': Coupon.objects.valid_now().filter(is_public=True) if abertas else []})
+    return render(
+        request,
+        'landing_page/carrinho/cart.html',
+        {'cupons': Coupon.objects.valid_now().filter(is_public=True) if abertas else []},
+    )
 
 
 @require_POST
@@ -52,7 +56,7 @@ def quote_cart(request):
         return JsonResponse({'error': 'Carrinho grande demais.'}, status=413)
     try:
         dados = json.loads(request.body)
-    except ValueError:
+    except (ValueError, RecursionError):
         dados = None
     if not isinstance(dados, dict):
         return JsonResponse({'error': 'Pedido inválido.'}, status=400)
@@ -63,40 +67,55 @@ def quote_cart(request):
     site = SiteConfig.load()
     abertas = vendas_abertas(site)
     precos = site.show_prices or abertas
-    cupom = str(dados.get('coupon') or '')[:30] if abertas else ''
+    cupom = limpo(dados.get('coupon'), 30) if abertas else ''
     if cupom and not permitido('cupom', ip, 30, 600):
         # Sem isto daria para descobrir cupons por tentativa e erro.
         return JsonResponse({'error': 'Muitas tentativas de cupom. Aguarde alguns minutos.'}, status=429)
     c = cotar(
-        normalizar_itens(dados.get('items')), cupom=cupom,
-        cep=str(dados.get('cep') or '')[:10], entrega=dados.get('shipping'),
-        email=str(dados.get('email') or '')[:254], pagamento=str(dados.get('payment') or ''))
+        normalizar_itens(dados.get('items')),
+        cupom=cupom,
+        cep=limpo(dados.get('cep'), 10),
+        entrega=dados.get('shipping'),
+        email=limpo(dados.get('email'), 254),
+        pagamento=str(dados.get('payment') or ''),
+    )
 
     def valor(v):
         return None if v is None or not precos else f'{v:.2f}'
 
     return JsonResponse({
-        'lines': [{
-            'slug': li.product.slug, 'variant': li.variant.size if li.variant else '',
-            'name': li.product.name, 'url': li.product.get_absolute_url(),
-            'image': li.product.image.url if li.product.image else '',
-            'quantity': li.quantity, 'unit_price': valor(li.unit_price),
-            'total': valor(li.total) if li.unit_price is not None else None,
-            # No portfólio o pedido é uma conversa: não há problema a apontar.
-            'problem': li.problem if abertas else '',
-        } for li in c.lines],
-        'removed': c.removed, 'subtotal': valor(c.subtotal), 'discount': valor(c.discount),
-        'pix_discount': valor(c.pix_discount), 'total': valor(c.total),
+        'lines': [
+            {
+                'slug': li.product.slug,
+                'variant': li.variant.size if li.variant else '',
+                'name': li.product.name,
+                'url': li.product.get_absolute_url(),
+                'image': li.product.image.url if li.product.image else '',
+                'quantity': li.quantity,
+                'unit_price': valor(li.unit_price),
+                'total': valor(li.total) if li.unit_price is not None else None,
+                # No portfólio o pedido é uma conversa: não há problema a apontar.
+                'problem': li.problem if abertas else '',
+            }
+            for li in c.lines
+        ],
+        'removed': c.removed,
+        'subtotal': valor(c.subtotal),
+        'discount': valor(c.discount),
+        'pix_discount': valor(c.pix_discount),
+        'total': valor(c.total),
         'coupon': {'code': c.coupon.code, 'label': c.coupon.label} if c.coupon else None,
         'coupon_error': c.coupon_error,
-        'shipping_options': [
-            {**o, 'price': f'{o["price"]:.2f}'} for o in c.shipping_options] if abertas else [],
+        'shipping_options': [{**o, 'price': f'{o["price"]:.2f}'} for o in c.shipping_options]
+        if abertas
+        else [],
         'shipping': c.shipping['id'] if c.shipping else None,
         'can_checkout': abertas and c.can_checkout,
     })
 
 
 # --- Finalização ------------------------------------------------------------
+
 
 def _metodos(pagamento):
     metodos = []
@@ -115,17 +134,18 @@ def checkout(request):
     inicial = {}
     if request.user.is_authenticated:
         ultimo = request.user.orders.first()
-        inicial = {'customer_name': request.user.get_full_name(),
-                   'customer_email': request.user.email}
+        inicial = {'customer_name': request.user.get_full_name(), 'customer_email': request.user.email}
         if ultimo:
-            inicial |= {c: getattr(ultimo, c) for c in CheckoutForm.Meta.fields
-                        if c != 'customer_note'}
+            inicial |= {c: getattr(ultimo, c) for c in CheckoutForm.Meta.fields if c != 'customer_note'}
 
     erro = ''
     if request.method == 'POST':
         entrega = request.POST.get('shipping', '')
-        retirada = entrega.isdigit() and ShippingOption.objects.filter(
-            pk=entrega, is_active=True, is_pickup=True).exists()
+        retirada = (
+            entrega.isdecimal()
+            and len(entrega) < 10
+            and ShippingOption.objects.filter(pk=entrega, is_active=True, is_pickup=True).exists()
+        )
         form = CheckoutForm(request.POST, retirada=retirada)
         metodo = request.POST.get('payment', '')
         itens = _itens_do_formulario(request)
@@ -144,12 +164,18 @@ def checkout(request):
                 if retirada:
                     # Não guardamos endereço de quem vai buscar.
                     dados |= dict.fromkeys(
-                        ('cep', 'street', 'number', 'complement', 'district', 'city', 'state'), '')
+                        ('cep', 'street', 'number', 'complement', 'district', 'city', 'state'), ''
+                    )
                 try:
                     pedido = criar_pedido(
-                        itens=itens, dados=dados, cupom=request.POST.get('coupon', '')[:30],
-                        entrega=entrega, pagamento=metodo, chave=chave,
-                        user=request.user if request.user.is_authenticated else None)
+                        itens=itens,
+                        dados=dados,
+                        cupom=limpo(request.POST.get('coupon'), 30),
+                        entrega=entrega,
+                        pagamento=metodo,
+                        chave=chave,
+                        user=request.user if request.user.is_authenticated else None,
+                    )
                 except PedidoErro as e:
                     erro = str(e)
                 else:
@@ -161,13 +187,21 @@ def checkout(request):
             erro = 'Confira os campos destacados.'
     else:
         form = CheckoutForm(initial=inicial)
-    return render(request, 'landing_page/carrinho/checkout.html', {
-        'form': form, 'metodos': metodos, 'erro': erro, 'estados': ESTADOS,
-        # Mantida entre tentativas para o reenvio não duplicar o pedido.
-        'chave': _uuid(request.POST.get('chave')) or uuid.uuid4(),
-        'escolhido': request.POST.get('payment') or (metodos[0][0] if metodos else ''),
-        'entrega': request.POST.get('shipping', ''),
-    }, status=422 if erro else 200)
+    return render(
+        request,
+        'landing_page/carrinho/checkout.html',
+        {
+            'form': form,
+            'metodos': metodos,
+            'erro': erro,
+            'estados': ESTADOS,
+            # Mantida entre tentativas para o reenvio não duplicar o pedido.
+            'chave': _uuid(request.POST.get('chave')) or uuid.uuid4(),
+            'escolhido': request.POST.get('payment') or (metodos[0][0] if metodos else ''),
+            'entrega': request.POST.get('shipping', ''),
+        },
+        status=422 if erro else 200,
+    )
 
 
 def _uuid(valor):
@@ -183,37 +217,48 @@ def _itens_do_formulario(request):
         return []
     try:
         return normalizar_itens(json.loads(bruto))
-    except ValueError:
+    except (ValueError, RecursionError):
         return []
 
 
 def _gerar_cobranca(request, pedido, cfg):
     try:
         pedido.mp_init_point = mercadopago.criar_preferencia(
-            pedido, cfg.mp_access_token, url_absoluta(request, pedido.get_absolute_url()),
-            url_absoluta(request, reverse('mp_webhook')), SiteConfig.load().brand_name)
+            pedido,
+            cfg.mp_access_token,
+            url_absoluta(request, pedido.get_absolute_url()),
+            url_absoluta(request, reverse('mp_webhook')),
+            SiteConfig.load().brand_name,
+        )
         pedido.save(update_fields=['mp_init_point'])
     except mercadopago.MercadoPagoErro:
-        messages.error(request, 'Não conseguimos abrir o pagamento agora. Seu pedido está '
-                                'guardado: tente de novo em instantes.')
+        messages.error(
+            request,
+            'Não conseguimos abrir o pagamento agora. Seu pedido está guardado: tente de novo em instantes.',
+        )
 
 
 # --- Pedido -----------------------------------------------------------------
+
 
 def order_detail(request, public_id):
     """Página do pedido. O endereço (UUID aleatório) é a chave de acesso, por
     isso dados pessoais aparecem parcialmente cobertos."""
     pedido = get_object_or_404(Order.objects.prefetch_related('items__product'), public_id=public_id)
     cfg = PaymentConfig.load()
-    if pedido.is_payable and pedido.payment_method == Order.MP and request.GET.get('payment_id') \
-            and cfg.mp_ready and permitido('conferir', pedido.pk, 10, 600):
+    if (
+        pedido.is_payable
+        and pedido.payment_method == Order.MP
+        and request.GET.get('payment_id')
+        and cfg.mp_ready
+        and permitido('conferir', pedido.pk, 10, 600)
+    ):
         # Voltando do Mercado Pago: confere na API em vez de esperar o aviso.
         _conferir_mp(pedido, cfg)
         pedido.refresh_from_db()
     contexto = {'pedido': pedido, 'pagamento': cfg}
     if pedido.is_payable and pedido.payment_method == Order.PIX and cfg.pix_ready:
-        codigo = pix.copia_e_cola(cfg.pix_key, cfg.pix_holder, cfg.pix_city,
-                                  pedido.total, pedido.code)
+        codigo = pix.copia_e_cola(cfg.pix_key, cfg.pix_holder, cfg.pix_city, pedido.total, pedido.code)
         contexto |= {'pix_codigo': codigo, 'pix_qr': pix.qr_svg(codigo)}
     if request.session.get('limpar_carrinho') == str(pedido.public_id):
         del request.session['limpar_carrinho']
@@ -241,10 +286,12 @@ def order_inform_payment(request, public_id):
         pedido.save(update_fields=['payment_informed_at'])
         OrderEvent.objects.create(order=pedido, text='Cliente informou que pagou o Pix')
         site = SiteConfig.load()
-        enviar(f'Conferir Pix do pedido {pedido.code}',
-               f'{pedido.customer_name} informou que pagou o pedido {pedido.code}. '
-               'Confira o extrato e confirme no painel.',
-               [site.email] if site.email else emails_dos_donos())
+        enviar(
+            f'Conferir Pix do pedido {pedido.code}',
+            f'{pedido.customer_name} informou que pagou o pedido {pedido.code}. '
+            'Confira o extrato e confirme no painel.',
+            [site.email] if site.email else emails_dos_donos(),
+        )
     messages.success(request, 'Obrigado! Vamos conferir e avisar assim que o pagamento for confirmado.')
     return redirect(pedido)
 
@@ -271,8 +318,10 @@ def mp_webhook(request):
         return HttpResponse(status=404)
     data_id = request.GET.get('data.id', '')
     if not mercadopago.assinatura_valida(
-        cfg.mp_webhook_secret, request.headers.get('x-signature', ''),
-        request.headers.get('x-request-id', ''), data_id
+        cfg.mp_webhook_secret,
+        request.headers.get('x-signature', ''),
+        request.headers.get('x-request-id', ''),
+        data_id,
     ):
         logger.warning('Webhook com assinatura inválida')
         return HttpResponse(status=401)
@@ -288,6 +337,7 @@ def mp_webhook(request):
 
 # --- Contato ----------------------------------------------------------------
 
+
 def _formulario(request, form_class, template, destino):
     form = form_class(request.POST or None)
     if request.method == 'POST':
@@ -298,11 +348,15 @@ def _formulario(request, form_class, template, destino):
         elif form.is_valid():
             msg = form.save()
             site = SiteConfig.load()
-            enviar(f'{msg.get_kind_display()}: {msg.name}',
-                   f'{msg.name}\n{msg.phone} {msg.email}\n\n{msg.text}',
-                   [site.email] if site.email else emails_dos_donos(), msg.email or None)
-            request.session['mensagem_enviada'] = (
-                f'Olá! Sou {msg.name} e escrevi pelo site.\n\n{msg.text}')[:1500]
+            enviar(
+                f'{msg.get_kind_display()}: {msg.name}',
+                f'{msg.name}\n{msg.phone} {msg.email}\n\n{msg.text}',
+                [site.email] if site.email else emails_dos_donos(),
+                msg.email or None,
+            )
+            request.session['mensagem_enviada'] = (f'Olá! Sou {msg.name} e escrevi pelo site.\n\n{msg.text}')[
+                :1500
+            ]
             return redirect(f'{reverse(destino)}?enviado=1')
     contexto = {'form': form, 'enviado': request.GET.get('enviado') == '1', 'etapas': ETAPAS}
     if contexto['enviado']:
@@ -318,5 +372,4 @@ def contact(request):
 
 
 def custom_request(request):
-    return _formulario(request, ConsultaForm, 'landing_page/consulta/consulta.html',
-                       'consulta_personalizada')
+    return _formulario(request, ConsultaForm, 'landing_page/consulta/consulta.html', 'consulta_personalizada')

@@ -34,8 +34,7 @@ def settings_module():
         return f'config.settings.{APELIDOS[nome]}'
     except KeyError:
         raise SystemExit(
-            f"DJANGO_ENV='{nome}' não é um ambiente conhecido. "
-            f'Use um destes: {", ".join(sorted(APELIDOS))}.'
+            f"DJANGO_ENV='{nome}' não é um ambiente conhecido. Use um destes: {', '.join(sorted(APELIDOS))}."
         ) from None
 
 

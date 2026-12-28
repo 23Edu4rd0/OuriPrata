@@ -45,74 +45,96 @@ class SiteConfig(Singleton):
 
     # Marca
     brand_name = models.CharField('Nome da loja', max_length=60, default='OuriPrata')
-    brand_tagline = models.CharField(
-        'Complemento do nome', max_length=40, blank=True, default='Joalheria')
+    brand_tagline = models.CharField('Complemento do nome', max_length=40, blank=True, default='Joalheria')
     logo = models.ImageField(
-        'Logotipo', upload_to='marca/', blank=True, null=True,
-        help_text='Opcional. Sem logotipo, o nome aparece escrito.')
+        'Logotipo',
+        upload_to='marca/',
+        blank=True,
+        null=True,
+        help_text='Opcional. Sem logotipo, o nome aparece escrito.',
+    )
     meta_description = models.CharField(
-        'Descrição para o Google', max_length=160,
-        default='Joias em ouro e prata, com atendimento próximo e peças sob medida.')
+        'Descrição para o Google',
+        max_length=160,
+        default='Joias em ouro e prata, com atendimento próximo e peças sob medida.',
+    )
     footer_text = models.CharField(
-        'Texto do rodapé', max_length=200, blank=True,
-        default='Joias em ouro e prata, feitas com amor e cuidado para cada '
-                'momento especial da sua vida.')
+        'Texto do rodapé',
+        max_length=200,
+        blank=True,
+        default='Joias em ouro e prata, feitas com amor e cuidado para cada momento especial da sua vida.',
+    )
 
     # Aparência
     palette = models.CharField(
-        'Paleta', max_length=20, default='marfim',
-        choices=[(k, v[0]) for k, v in tema.PALETAS.items()])
+        'Paleta', max_length=20, default='marfim', choices=[(k, v[0]) for k, v in tema.PALETAS.items()]
+    )
     accent_color = models.CharField(
-        'Cor de destaque própria', max_length=7, blank=True,
+        'Cor de destaque própria',
+        max_length=7,
+        blank=True,
         validators=[RegexValidator(tema.HEX, 'Use o formato #RRGGBB.')],
-        help_text='Opcional. Substitui a cor de destaque da paleta.')
+        help_text='Opcional. Substitui a cor de destaque da paleta.',
+    )
     heading_font = models.CharField(
-        'Fonte dos títulos', max_length=20, default='cormorant',
-        choices=[(k, v[0]) for k, v in tema.FONTES.items()])
+        'Fonte dos títulos',
+        max_length=20,
+        default='cormorant',
+        choices=[(k, v[0]) for k, v in tema.FONTES.items()],
+    )
 
     # Faixa de aviso e banner
     announcement_active = models.BooleanField('Mostrar faixa de aviso', default=False)
     announcement_text = models.CharField('Texto da faixa', max_length=120, blank=True)
     announcement_url = models.CharField(
-        'Link da faixa', max_length=200, blank=True,
-        help_text='Opcional. Ex: /promocoes/')
-    hero_title = models.CharField(
-        'Título do banner', max_length=80,
-        default='Joias para guardar momentos')
+        'Link da faixa', max_length=200, blank=True, help_text='Opcional. Ex: /promocoes/'
+    )
+    hero_title = models.CharField('Título do banner', max_length=80, default='Joias para guardar momentos')
     hero_subtitle = models.CharField(
-        'Texto do banner', max_length=180, blank=True,
-        default='Ouro e prata em peças escolhidas uma a uma, com atendimento '
-                'próximo do começo ao fim.')
-    hero_button = models.CharField(
-        'Botão do banner', max_length=30, blank=True, default='Ver a coleção')
-    hero_button_url = models.CharField(
-        'Link do botão', max_length=200, blank=True, default='/colecao/')
+        'Texto do banner',
+        max_length=180,
+        blank=True,
+        default='Ouro e prata em peças escolhidas uma a uma, com atendimento próximo do começo ao fim.',
+    )
+    hero_button = models.CharField('Botão do banner', max_length=30, blank=True, default='Ver a coleção')
+    hero_button_url = models.CharField('Link do botão', max_length=200, blank=True, default='/colecao/')
     hero_image = models.ImageField(
-        'Imagem do banner', upload_to='banner/', blank=True, null=True,
-        help_text='De preferência horizontal, com 1920 px de largura.')
+        'Imagem do banner',
+        upload_to='banner/',
+        blank=True,
+        null=True,
+        help_text='De preferência horizontal, com 1920 px de largura.',
+    )
     hero_image_mobile = models.ImageField(
-        'Imagem para celular', upload_to='banner/', blank=True, null=True,
-        help_text='Opcional, vertical. Sem ela, usa a mesma do computador.')
+        'Imagem para celular',
+        upload_to='banner/',
+        blank=True,
+        null=True,
+        help_text='Opcional, vertical. Sem ela, usa a mesma do computador.',
+    )
 
     # Contato
     whatsapp = models.CharField(
-        'WhatsApp', max_length=20, blank=True, default='5537998623061',
-        help_text='Com DDD. Ex: (37) 99999-9999')
+        'WhatsApp',
+        max_length=20,
+        blank=True,
+        default='5537998623061',
+        help_text='Com DDD. Ex: (37) 99999-9999',
+    )
     email = models.EmailField('E-mail de contato', blank=True)
     instagram = models.URLField('Instagram', blank=True)
     facebook = models.URLField('Facebook', blank=True)
     tiktok = models.URLField('TikTok', blank=True)
     address = models.CharField(
-        'Endereço', max_length=200, blank=True,
-        default='Av. 1° de Junho, 411 – Sala 501, Centro')
-    city = models.CharField(
-        'Cidade e estado', max_length=80, blank=True, default='Divinópolis – MG')
+        'Endereço', max_length=200, blank=True, default='Av. 1° de Junho, 411 – Sala 501, Centro'
+    )
+    city = models.CharField('Cidade e estado', max_length=80, blank=True, default='Divinópolis – MG')
     maps_url = models.URLField(
-        'Link do mapa', blank=True,
-        default='https://maps.app.goo.gl/EhoHJBKm7o2f9R4U7')
+        'Link do mapa', blank=True, default='https://maps.app.goo.gl/EhoHJBKm7o2f9R4U7'
+    )
     opening_hours = models.CharField(
-        'Horário de atendimento', max_length=120, blank=True,
-        default='Segunda a sexta, das 9h às 17h')
+        'Horário de atendimento', max_length=120, blank=True, default='Segunda a sexta, das 9h às 17h'
+    )
 
     # Dados legais (exibidos no rodapé quando a venda está ligada)
     legal_name = models.CharField('Razão social ou nome completo', max_length=120, blank=True)
@@ -120,24 +142,28 @@ class SiteConfig(Singleton):
 
     # Vendas
     show_prices = models.BooleanField(
-        'Mostrar preços', default=True,
+        'Mostrar preços',
+        default=True,
         help_text='Desligado, o site mostra "Consulte" em todas as peças. '
-                  'Com a venda online ligada, os preços sempre aparecem.')
+        'Com a venda online ligada, os preços sempre aparecem.',
+    )
     sales_active = models.BooleanField('Venda online ligada', default=False)
     order_expiration_hours = models.PositiveSmallIntegerField(
-        'Prazo para pagar (horas)', default=24,
+        'Prazo para pagar (horas)',
+        default=24,
         validators=[MinValueValidator(1), MaxValueValidator(240)],
-        help_text='Passado o prazo sem pagamento, o pedido é cancelado e as '
-                  'peças voltam ao estoque.')
+        help_text='Passado o prazo sem pagamento, o pedido é cancelado e as peças voltam ao estoque.',
+    )
 
     # Recursos
     try_on_active = models.BooleanField('Provador virtual ligado', default=True)
     assistant_active = models.BooleanField('Assistente ligado', default=True)
     assistant_name = models.CharField('Nome do assistente', max_length=30, default='Aurora')
     assistant_greeting = models.CharField(
-        'Mensagem de boas-vindas', max_length=200,
-        default='Oi! Posso ajudar a encontrar uma peça, escolher um presente '
-                'ou tirar dúvidas sobre a loja.')
+        'Mensagem de boas-vindas',
+        max_length=200,
+        default='Oi! Posso ajudar a encontrar uma peça, escolher um presente ou tirar dúvidas sobre a loja.',
+    )
 
     class Meta:
         verbose_name = 'Configuração do site'
@@ -159,12 +185,9 @@ class SiteConfig(Singleton):
             valor = getattr(self, campo)
             # Sem isto daria para gravar javascript:... num link do site.
             if valor and not (
-                valor.startswith('https://')
-                or (valor.startswith('/') and not valor.startswith('//'))
+                valor.startswith('https://') or (valor.startswith('/') and not valor.startswith('//'))
             ):
-                raise ValidationError({
-                    campo: 'Use um endereço do site (/colecao/) ou https://...'
-                })
+                raise ValidationError({campo: 'Use um endereço do site (/colecao/) ou https://...'})
 
     @property
     def css_vars(self):
@@ -184,23 +207,33 @@ class PaymentConfig(Singleton):
     """Para onde vai o dinheiro. Só muda com confirmação de senha."""
 
     PIX_KEY_TYPES = [
-        ('cpf', 'CPF'), ('cnpj', 'CNPJ'), ('email', 'E-mail'),
-        ('telefone', 'Telefone'), ('aleatoria', 'Chave aleatória'),
+        ('cpf', 'CPF'),
+        ('cnpj', 'CNPJ'),
+        ('email', 'E-mail'),
+        ('telefone', 'Telefone'),
+        ('aleatoria', 'Chave aleatória'),
     ]
 
     pix_active = models.BooleanField('Aceitar Pix direto', default=False)
     pix_key_type = models.CharField('Tipo da chave', max_length=10, choices=PIX_KEY_TYPES, blank=True)
     pix_key = models.CharField('Chave Pix', max_length=77, blank=True)
     pix_holder = models.CharField(
-        'Titular da conta', max_length=60, blank=True,
-        help_text='Como aparece no banco. O cliente vê esse nome ao pagar.')
+        'Titular da conta',
+        max_length=60,
+        blank=True,
+        help_text='Como aparece no banco. O cliente vê esse nome ao pagar.',
+    )
     pix_city = models.CharField('Cidade do titular', max_length=40, blank=True)
     pix_bank = models.CharField(
-        'Banco', max_length=60, blank=True,
-        help_text='Aparece para o cliente conferir antes de pagar.')
+        'Banco', max_length=60, blank=True, help_text='Aparece para o cliente conferir antes de pagar.'
+    )
     pix_discount_percent = models.DecimalField(
-        'Desconto no Pix (%)', max_digits=4, decimal_places=2, default=0,
-        validators=[MinValueValidator(0), MaxValueValidator(50)])
+        'Desconto no Pix (%)',
+        max_digits=4,
+        decimal_places=2,
+        default=0,
+        validators=[MinValueValidator(0), MaxValueValidator(50)],
+    )
 
     mp_active = models.BooleanField('Aceitar cartão e boleto (Mercado Pago)', default=False)
     mp_access_token = EncryptedField('Access Token', blank=True)
@@ -225,10 +258,12 @@ class PaymentConfig(Singleton):
 class IntegrationConfig(Singleton):
     """E-mail e inteligência artificial."""
 
-    smtp_host = models.CharField('Servidor (SMTP)', max_length=120, blank=True,
-                                 help_text='Ex: smtp.gmail.com')
+    smtp_host = models.CharField(
+        'Servidor (SMTP)', max_length=120, blank=True, help_text='Ex: smtp.gmail.com'
+    )
     smtp_port = models.PositiveIntegerField(
-        'Porta', default=587, choices=[(587, '587 (TLS)'), (465, '465 (SSL)')])
+        'Porta', default=587, choices=[(587, '587 (TLS)'), (465, '465 (SSL)')]
+    )
     smtp_user = models.CharField('Usuário', max_length=120, blank=True)
     smtp_password = EncryptedField('Senha', blank=True)
     smtp_from = models.EmailField('E-mail do remetente', blank=True)
@@ -239,16 +274,20 @@ class IntegrationConfig(Singleton):
         ('claude-haiku-5-5', 'Claude Haiku 5.5 — mais barato e rápido'),
     ]
     ai_api_key = EncryptedField('Chave da API da Anthropic', blank=True)
-    ai_model = models.CharField('Modelo', max_length=40, choices=AI_MODELS,
-                                default='claude-opus-5-6')
+    ai_model = models.CharField('Modelo', max_length=40, choices=AI_MODELS, default='claude-opus-5-6')
     ai_instructions = models.TextField(
-        'Orientações para o assistente', max_length=2000, blank=True,
-        help_text='Ex: "Sempre ofereça a consulta personalizada para alianças."')
+        'Orientações para o assistente',
+        max_length=2000,
+        blank=True,
+        help_text='Ex: "Sempre ofereça a consulta personalizada para alianças."',
+    )
     ai_daily_limit = models.PositiveIntegerField(
-        'Limite de respostas com IA por dia', default=200,
+        'Limite de respostas com IA por dia',
+        default=200,
         validators=[MaxValueValidator(10000)],
         help_text='Protege contra gasto inesperado. Passado o limite, o '
-                  'assistente continua respondendo no modo básico.')
+        'assistente continua respondendo no modo básico.',
+    )
 
     class Meta:
         verbose_name = 'Integrações'
@@ -260,11 +299,15 @@ class IntegrationConfig(Singleton):
 
 class HomeSection(models.Model):
     KEYS = [
-        ('vantagens', 'Faixa de vantagens'), ('categorias', 'Categorias'),
-        ('lancamentos', 'Lançamentos'), ('promocoes', 'Promoções e cupons'),
-        ('estacao', 'Coleção da estação'), ('destaques', 'Peças em destaque'),
+        ('vantagens', 'Faixa de vantagens'),
+        ('categorias', 'Categorias'),
+        ('lancamentos', 'Lançamentos'),
+        ('promocoes', 'Promoções e cupons'),
+        ('estacao', 'Coleção da estação'),
+        ('destaques', 'Peças em destaque'),
         ('provador', 'Convite ao provador virtual'),
-        ('colecoes', 'Coleções'), ('depoimentos', 'Depoimentos'),
+        ('colecoes', 'Coleções'),
+        ('depoimentos', 'Depoimentos'),
         ('consulta', 'Convite à consulta personalizada'),
         ('perguntas', 'Perguntas frequentes'),
     ]
@@ -289,10 +332,18 @@ class HomeSection(models.Model):
 
 class Benefit(models.Model):
     ICONS = [
-        ('award', 'Medalha'), ('shield-check', 'Escudo'), ('truck', 'Caminhão'),
-        ('arrow-repeat', 'Troca'), ('gem', 'Joia'), ('water', 'Água'),
-        ('stars', 'Brilho'), ('palette', 'Paleta'), ('gift', 'Presente'),
-        ('heart', 'Coração'), ('credit-card', 'Cartão'), ('whatsapp', 'WhatsApp'),
+        ('award', 'Medalha'),
+        ('shield-check', 'Escudo'),
+        ('truck', 'Caminhão'),
+        ('arrow-repeat', 'Troca'),
+        ('gem', 'Joia'),
+        ('water', 'Água'),
+        ('stars', 'Brilho'),
+        ('palette', 'Paleta'),
+        ('gift', 'Presente'),
+        ('heart', 'Coração'),
+        ('credit-card', 'Cartão'),
+        ('whatsapp', 'WhatsApp'),
     ]
     PLACES = [('home', 'Página inicial'), ('peca', 'Página da peça')]
     text = models.CharField('Texto', max_length=60)
@@ -315,7 +366,8 @@ class Testimonial(models.Model):
     city = models.CharField('Cidade', max_length=60, blank=True)
     text = models.TextField('Depoimento', max_length=500)
     rating = models.PositiveSmallIntegerField(
-        'Nota', default=5, choices=[(i, str(i)) for i in range(5, 0, -1)])
+        'Nota', default=5, choices=[(i, str(i)) for i in range(5, 0, -1)]
+    )
     is_active = models.BooleanField('Mostrar', default=True)
     order = models.PositiveSmallIntegerField('Ordem', default=0)
 
@@ -348,8 +400,10 @@ class Page(models.Model):
     title = models.CharField('Título', max_length=100)
     subtitle = models.CharField('Texto de apoio', max_length=200, blank=True)
     body = models.TextField(
-        'Conteúdo', help_text='Uma linha em branco separa parágrafos. Comece a '
-        'linha com "## " para subtítulo, "- " para lista e use **negrito**.')
+        'Conteúdo',
+        help_text='Uma linha em branco separa parágrafos. Comece a '
+        'linha com "## " para subtítulo, "- " para lista e use **negrito**.',
+    )
     image = models.ImageField('Imagem', upload_to='paginas/', blank=True, null=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -364,15 +418,21 @@ class Page(models.Model):
 
 class ShippingOption(models.Model):
     name = models.CharField('Nome', max_length=60, help_text='Ex: Sedex, Motoboy, Retirada na loja')
-    price = models.DecimalField('Preço', max_digits=8, decimal_places=2, default=0,
-                                validators=[MinValueValidator(0)])
+    price = models.DecimalField(
+        'Preço', max_digits=8, decimal_places=2, default=0, validators=[MinValueValidator(0)]
+    )
     days = models.CharField('Prazo', max_length=60, help_text='Ex: 3 a 7 dias úteis')
     states = models.JSONField(
-        'Estados atendidos', default=list, blank=True,
-        help_text='Nenhum marcado = todo o Brasil.')
+        'Estados atendidos', default=list, blank=True, help_text='Nenhum marcado = todo o Brasil.'
+    )
     free_above = models.DecimalField(
-        'Grátis a partir de', max_digits=10, decimal_places=2, null=True, blank=True,
-        help_text='Em branco, nunca fica grátis.')
+        'Grátis a partir de',
+        max_digits=10,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        help_text='Em branco, nunca fica grátis.',
+    )
     is_pickup = models.BooleanField('É retirada na loja', default=False)
     is_active = models.BooleanField('Ativa', default=True)
     order = models.PositiveSmallIntegerField('Ordem', default=0)
@@ -401,28 +461,39 @@ class Coupon(models.Model):
     KINDS = [(PERCENT, 'Porcentagem'), (FIXED, 'Valor em reais'), (SHIPPING, 'Frete grátis')]
 
     code = models.CharField(
-        'Código', max_length=30, unique=True,
-        validators=[RegexValidator(r'^[A-Za-z0-9_-]{3,30}$',
-                                   'Use de 3 a 30 letras, números, - ou _.')])
-    description = models.CharField('Descrição', max_length=120, blank=True,
-                                   help_text='Ex: 10% na primeira compra')
+        'Código',
+        max_length=30,
+        unique=True,
+        validators=[RegexValidator(r'^[A-Za-z0-9_-]{3,30}$', 'Use de 3 a 30 letras, números, - ou _.')],
+    )
+    description = models.CharField(
+        'Descrição', max_length=120, blank=True, help_text='Ex: 10% na primeira compra'
+    )
     kind = models.CharField('Tipo de desconto', max_length=12, choices=KINDS, default=PERCENT)
-    value = models.DecimalField('Valor', max_digits=8, decimal_places=2, default=0,
-                                validators=[MinValueValidator(0)],
-                                help_text='Porcentagem ou reais. Ignorado em frete grátis.')
-    min_subtotal = models.DecimalField('Compra mínima', max_digits=10, decimal_places=2,
-                                       default=0, validators=[MinValueValidator(0)])
+    value = models.DecimalField(
+        'Valor',
+        max_digits=8,
+        decimal_places=2,
+        default=0,
+        validators=[MinValueValidator(0)],
+        help_text='Porcentagem ou reais. Ignorado em frete grátis.',
+    )
+    min_subtotal = models.DecimalField(
+        'Compra mínima', max_digits=10, decimal_places=2, default=0, validators=[MinValueValidator(0)]
+    )
     starts_at = models.DateTimeField('Começa em', null=True, blank=True)
     ends_at = models.DateTimeField('Termina em', null=True, blank=True)
     max_uses = models.PositiveIntegerField('Limite total de usos', null=True, blank=True)
     max_uses_per_customer = models.PositiveIntegerField(
-        'Limite por cliente', null=True, blank=True, default=1)
+        'Limite por cliente', null=True, blank=True, default=1
+    )
     first_purchase_only = models.BooleanField('Só na primeira compra', default=False)
-    applies_to_sale_items = models.BooleanField(
-        'Vale para peças em promoção', default=True)
+    applies_to_sale_items = models.BooleanField('Vale para peças em promoção', default=True)
     is_public = models.BooleanField(
-        'Divulgar no site', default=False,
-        help_text='Aparece na página de promoções, no carrinho e no assistente.')
+        'Divulgar no site',
+        default=False,
+        help_text='Aparece na página de promoções, no carrinho e no assistente.',
+    )
     is_active = models.BooleanField('Ativo', default=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -452,6 +523,7 @@ class Coupon(models.Model):
     @property
     def label(self):
         from .templatetags.loja import brl  # noqa: PLC0415
+
         if self.kind == self.SHIPPING:
             return 'Frete grátis'
         if self.kind == self.FIXED:
@@ -481,9 +553,12 @@ class Order(models.Model):
     SHIPPED, DELIVERED = 'enviado', 'entregue'
     CANCELED, REFUNDED = 'cancelado', 'reembolsado'
     STATUS = [
-        (PENDING, 'Aguardando pagamento'), (PAID, 'Pago'),
-        (PREPARING, 'Em preparação'), (SHIPPED, 'Enviado'),
-        (DELIVERED, 'Entregue'), (CANCELED, 'Cancelado'),
+        (PENDING, 'Aguardando pagamento'),
+        (PAID, 'Pago'),
+        (PREPARING, 'Em preparação'),
+        (SHIPPED, 'Enviado'),
+        (DELIVERED, 'Entregue'),
+        (CANCELED, 'Cancelado'),
         (REFUNDED, 'Reembolsado'),
     ]
     PIX, MP = 'pix', 'mercadopago'
@@ -494,8 +569,9 @@ class Order(models.Model):
     public_id = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
     # Enviada pelo formulário: clicar duas vezes em "finalizar" não gera dois pedidos.
     idempotency_key = models.UUIDField(unique=True, editable=False)
-    user = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True,
-                             on_delete=models.SET_NULL, related_name='orders')
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name='orders'
+    )
     status = models.CharField(max_length=12, choices=STATUS, default=PENDING, db_index=True)
     payment_method = models.CharField(max_length=12, choices=METHODS)
 
@@ -518,8 +594,9 @@ class Order(models.Model):
     customer_note = models.TextField('Observações', max_length=500, blank=True)
 
     subtotal = models.DecimalField(max_digits=10, decimal_places=2)
-    coupon = models.ForeignKey(Coupon, null=True, blank=True,
-                               on_delete=models.SET_NULL, related_name='orders')
+    coupon = models.ForeignKey(
+        Coupon, null=True, blank=True, on_delete=models.SET_NULL, related_name='orders'
+    )
     coupon_code = models.CharField(max_length=30, blank=True)
     discount = models.DecimalField(max_digits=10, decimal_places=2, default=0)
     pix_discount = models.DecimalField(max_digits=10, decimal_places=2, default=0)
@@ -568,8 +645,9 @@ class Order(models.Model):
 
 class OrderItem(models.Model):
     order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name='items')
-    product = models.ForeignKey('catalogo.Product', null=True, on_delete=models.SET_NULL,
-                                related_name='order_items')
+    product = models.ForeignKey(
+        'catalogo.Product', null=True, on_delete=models.SET_NULL, related_name='order_items'
+    )
     # Cópia: o pedido precisa continuar igual se a peça mudar de nome ou preço.
     name = models.CharField(max_length=100)
     variant = models.CharField(max_length=30, blank=True)

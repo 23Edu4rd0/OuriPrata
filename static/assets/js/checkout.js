@@ -44,7 +44,10 @@
       return;
     }
     if (vez !== pedido) return;
-    if (!c.shipping && c.shipping_options.length === 1) {
+    // Sem CEP só aparece a retirada; escolhê-la aqui esconderia o endereço de
+    // quem quer receber em casa.
+    const cepCompleto = campo('cep').value.replace(/\D/g, '').length === 8;
+    if (!c.shipping && c.shipping_options.length === 1 && cepCompleto) {
       entrega = String(c.shipping_options[0].id);
       return atualizar();
     }

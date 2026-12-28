@@ -53,9 +53,7 @@ class Category(models.Model):
 
 class Subcategory(models.Model):
     name = models.CharField(max_length=50)
-    category = models.ForeignKey(
-        Category, on_delete=models.CASCADE, related_name='subcategories'
-    )
+    category = models.ForeignKey(Category, on_delete=models.CASCADE, related_name='subcategories')
 
     class Meta:
         verbose_name = 'Subcategoria'
@@ -161,55 +159,76 @@ class Product(models.Model):
         help_text='Deixe em branco se a peça não está em promoção. Precisa ser menor que o preço normal.',
     )
     promo_starts_at = models.DateTimeField(
-        null=True, blank=True, verbose_name='Promoção começa em',
+        null=True,
+        blank=True,
+        verbose_name='Promoção começa em',
         help_text='Em branco, começa imediatamente.',
     )
     promo_ends_at = models.DateTimeField(
-        null=True, blank=True, verbose_name='Promoção termina em',
+        null=True,
+        blank=True,
+        verbose_name='Promoção termina em',
         help_text='Em branco, vale até você retirar.',
     )
     is_active = models.BooleanField(
-        default=True, verbose_name='Publicada',
+        default=True,
+        verbose_name='Publicada',
         help_text='Desmarque para esconder a peça do site sem apagá-la.',
     )
     featured = models.BooleanField(default=False, verbose_name='Destaque')
     image = models.ImageField(upload_to='catalog', blank=True, null=True)
     sku = models.CharField(
-        max_length=40, blank=True, verbose_name='Código interno',
+        max_length=40,
+        blank=True,
+        verbose_name='Código interno',
     )
     weight_grams = models.DecimalField(
-        max_digits=7, decimal_places=2, null=True, blank=True,
+        max_digits=7,
+        decimal_places=2,
+        null=True,
+        blank=True,
         verbose_name='Peso (g)',
     )
     dimensions = models.CharField(
-        max_length=80, blank=True, verbose_name='Dimensões',
+        max_length=80,
+        blank=True,
+        verbose_name='Dimensões',
         help_text='Ex: 45 cm, pingente de 1,2 cm.',
     )
     search_terms = models.CharField(
-        max_length=200, blank=True, verbose_name='Palavras para a busca',
+        max_length=200,
+        blank=True,
+        verbose_name='Palavras para a busca',
         help_text='Outros nomes pelos quais procuram a peça, separados por '
-                  'vírgula. Ex: solitário, noivado, pedido.',
+        'vírgula. Ex: solitário, noivado, pedido.',
     )
     try_on_type = models.CharField(
-        max_length=10, choices=TRY_ON_CHOICES, blank=True,
+        max_length=10,
+        choices=TRY_ON_CHOICES,
+        blank=True,
         verbose_name='Provador virtual',
     )
     try_on_image = models.ImageField(
-        upload_to='provador/', blank=True, null=True,
+        upload_to='provador/',
+        blank=True,
+        null=True,
         verbose_name='Imagem para o provador (PNG sem fundo)',
         help_text='Se não enviar, o site tenta remover o fundo da foto '
-                  'principal. Funciona melhor com fundo liso e claro.',
+        'principal. Funciona melhor com fundo liso e claro.',
     )
     stock_quantity = models.PositiveIntegerField(
-        null=True, blank=True,
-        help_text='Deixe em branco para estoque ilimitado. Use variantes para controle por tamanho.'
+        null=True,
+        blank=True,
+        help_text='Deixe em branco para estoque ilimitado. Use variantes para controle por tamanho.',
     )
     created_at = models.DateTimeField(auto_now_add=True)
 
     material = models.ForeignKey(
         # PROTECT: com CASCADE, apagar "Prata 925" levava junto todas as
         # peças de prata.
-        Material, on_delete=models.PROTECT, related_name='products'
+        Material,
+        on_delete=models.PROTECT,
+        related_name='products',
     )
     occasion = models.ForeignKey(
         Occasion,
@@ -225,9 +244,7 @@ class Product(models.Model):
         null=True,
         blank=True,
     )
-    gender = models.CharField(
-        max_length=20, choices=GENDER_CHOICES, blank=True
-    )
+    gender = models.CharField(max_length=20, choices=GENDER_CHOICES, blank=True)
 
     objects = ProductQuerySet.as_manager()
 
@@ -254,13 +271,8 @@ class Product(models.Model):
                 raise ValidationError({
                     'promo_price': 'O preço promocional precisa ser menor que o preço normal.'
                 })
-        if (
-            self.promo_starts_at and self.promo_ends_at
-            and self.promo_ends_at <= self.promo_starts_at
-        ):
-            raise ValidationError({
-                'promo_ends_at': 'O fim da promoção precisa ser depois do início.'
-            })
+        if self.promo_starts_at and self.promo_ends_at and self.promo_ends_at <= self.promo_starts_at:
+            raise ValidationError({'promo_ends_at': 'O fim da promoção precisa ser depois do início.'})
 
     def get_absolute_url(self):
         return reverse('product_detail', kwargs={'slug': self.slug})
@@ -324,9 +336,7 @@ class Product(models.Model):
 
 
 class ProductImage(models.Model):
-    product = models.ForeignKey(
-        Product, on_delete=models.CASCADE, related_name='images'
-    )
+    product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name='images')
     image = models.ImageField(upload_to='catalog/extra')
     description = models.CharField(max_length=100, blank=True, null=True)
     order = models.PositiveIntegerField(default=0)
@@ -341,9 +351,7 @@ class ProductImage(models.Model):
 
 
 class ProductVariant(models.Model):
-    product = models.ForeignKey(
-        Product, on_delete=models.CASCADE, related_name='variants'
-    )
+    product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name='variants')
     size = models.CharField(max_length=30)
     stock = models.PositiveIntegerField(default=0)
 
@@ -368,7 +376,7 @@ class Collection(models.Model):
         default=False,
         verbose_name='Coleção da estação',
         help_text='Exibe as peças desta coleção em destaque na página inicial. '
-                  'Se marcar mais de uma, vale a primeira em ordem alfabética.',
+        'Se marcar mais de uma, vale a primeira em ordem alfabética.',
     )
     season_label = models.CharField(
         max_length=60,
@@ -397,12 +405,8 @@ class Collection(models.Model):
 class Review(models.Model):
     RATING_CHOICES = [(i, i) for i in range(1, 6)]
 
-    product = models.ForeignKey(
-        Product, on_delete=models.CASCADE, related_name='reviews'
-    )
-    user = models.ForeignKey(
-        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='reviews'
-    )
+    product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name='reviews')
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='reviews')
     rating = models.PositiveSmallIntegerField(choices=RATING_CHOICES)
     comment = models.TextField(blank=True)
     is_visible = models.BooleanField(default=True, verbose_name='Visível')

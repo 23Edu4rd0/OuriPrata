@@ -29,10 +29,14 @@ class LoginForm(EstiloMixin, AuthenticationForm):
         # O par (conta + IP) barra quem insiste sem trancar a dona da conta,
         # que está em outro IP. O limite por conta, mais folgado, cobre ataques
         # vindos de muitos endereços.
-        if (estourou('login-par', par, 6, JANELA) or estourou('login-ip', ip, 40, JANELA)
-                or estourou('login-conta', digitado, 60, JANELA)):
+        if (
+            estourou('login-par', par, 6, JANELA)
+            or estourou('login-ip', ip, 40, JANELA)
+            or estourou('login-conta', digitado, 60, JANELA)
+        ):
             raise ValidationError(
-                'Muitas tentativas. Aguarde 15 minutos ou redefina sua senha.', code='limite')
+                'Muitas tentativas. Aguarde 15 minutos ou redefina sua senha.', code='limite'
+            )
         if '@' in digitado:
             contas = list(User.objects.filter(email__iexact=digitado)[:2])
             if len(contas) == 1:
@@ -48,20 +52,28 @@ class LoginForm(EstiloMixin, AuthenticationForm):
 
 
 class SignupForm(EstiloMixin, UserCreationForm):
-    first_name = forms.CharField(label='Nome', max_length=60,
-                                 widget=forms.TextInput(attrs={'autocomplete': 'given-name'}))
-    last_name = forms.CharField(label='Sobrenome', max_length=80, required=False,
-                                widget=forms.TextInput(attrs={'autocomplete': 'family-name'}))
-    email = forms.EmailField(label='E-mail', max_length=150,
-                             widget=forms.EmailInput(attrs={'autocomplete': 'email'}))
+    first_name = forms.CharField(
+        label='Nome', max_length=60, widget=forms.TextInput(attrs={'autocomplete': 'given-name'})
+    )
+    last_name = forms.CharField(
+        label='Sobrenome',
+        max_length=80,
+        required=False,
+        widget=forms.TextInput(attrs={'autocomplete': 'family-name'}),
+    )
+    email = forms.EmailField(
+        label='E-mail', max_length=150, widget=forms.EmailInput(attrs={'autocomplete': 'email'})
+    )
 
     class Meta(UserCreationForm.Meta):
         fields = ('first_name', 'last_name', 'email')
 
     def clean_email(self):
         email = self.cleaned_data['email'].lower()
-        if User.objects.filter(email__iexact=email).exists() or \
-                User.objects.filter(username__iexact=email).exists():
+        if (
+            User.objects.filter(email__iexact=email).exists()
+            or User.objects.filter(username__iexact=email).exists()
+        ):
             raise ValidationError('Já existe uma conta com este e-mail. Tente entrar.')
         return email
 
@@ -82,8 +94,9 @@ class RedefinirSenhaForm(EstiloMixin, PasswordResetForm):
         # O link usa o endereço configurado, nunca o cabeçalho Host da
         # requisição (veja SITE_URL em config/settings/base.py).
         request = kwargs.get('request')
-        if not permitido('senha', self.cleaned_data['email'], 4, 3600) or \
-                not permitido('senha-ip', ip_do_cliente(request), 15, 3600):
+        if not permitido('senha', self.cleaned_data['email'], 4, 3600) or not permitido(
+            'senha-ip', ip_do_cliente(request), 15, 3600
+        ):
             return
         if settings.SITE_URL:
             esquema, dominio = settings.SITE_URL.split('://', 1)
@@ -93,5 +106,6 @@ class RedefinirSenhaForm(EstiloMixin, PasswordResetForm):
 
 
 class ExcluirContaForm(EstiloMixin, forms.Form):
-    senha = forms.CharField(label='Sua senha', widget=forms.PasswordInput(
-        attrs={'autocomplete': 'current-password'}))
+    senha = forms.CharField(
+        label='Sua senha', widget=forms.PasswordInput(attrs={'autocomplete': 'current-password'})
+    )

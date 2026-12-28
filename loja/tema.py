@@ -14,21 +14,17 @@ FONTES = {
 
 # fundos: do mais claro ao mais escuro. A cor de destaque vem à parte.
 PALETAS = {
-    'marfim': ('Marfim e ouro', '#b8922e', '#241a13',
-               ['#fdfaf5', '#f7f2ea', '#f0e8db', '#e8dcc8']),
-    'prata': ('Prata', '#5f7186', '#1b2128',
-              ['#f8f9fa', '#f0f2f4', '#e4e8ec', '#d3d9df']),
-    'rose': ('Ouro rosé', '#b06a5b', '#2a1a18',
-             ['#fdf8f7', '#f8eeeb', '#f1dfda', '#e7ccc5']),
-    'esmeralda': ('Esmeralda', '#2f7a5c', '#13231c',
-                  ['#f7faf8', '#edf3ef', '#dde8e1', '#c8d9cf']),
+    'marfim': ('Marfim e ouro', '#b8922e', '#241a13', ['#fdfaf5', '#f7f2ea', '#f0e8db', '#e8dcc8']),
+    'prata': ('Prata', '#5f7186', '#1b2128', ['#f8f9fa', '#f0f2f4', '#e4e8ec', '#d3d9df']),
+    'rose': ('Ouro rosé', '#b06a5b', '#2a1a18', ['#fdf8f7', '#f8eeeb', '#f1dfda', '#e7ccc5']),
+    'esmeralda': ('Esmeralda', '#2f7a5c', '#13231c', ['#f7faf8', '#edf3ef', '#dde8e1', '#c8d9cf']),
 }
 
 HEX = re.compile(r'^#[0-9a-fA-F]{6}$')
 
 
 def _rgb(hexa):
-    return tuple(int(hexa[i:i + 2], 16) for i in (1, 3, 5))
+    return tuple(int(hexa[i : i + 2], 16) for i in (1, 3, 5))
 
 
 def _mistura(cor, alvo, peso):
@@ -36,10 +32,7 @@ def _mistura(cor, alvo, peso):
 
 
 def _luminancia(cor):
-    canais = [
-        c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
-        for c in (v / 255 for v in cor)
-    ]
+    canais = [c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4 for c in (v / 255 for v in cor)]
     return 0.2126 * canais[0] + 0.7152 * canais[1] + 0.0722 * canais[2]
 
 
@@ -63,16 +56,17 @@ def variaveis_css(paleta, destaque='', fonte='cormorant'):
         texto = _mistura(base, preto, peso)
 
     tons = {
-        50: _mistura(base, branco, .93), 100: _mistura(base, branco, .82),
-        200: _mistura(base, branco, .62), 300: _mistura(base, branco, .38),
-        400: _mistura(base, branco, .14), 500: base,
-        600: _mistura(base, texto, .6), 700: texto,
+        50: _mistura(base, branco, 0.93),
+        100: _mistura(base, branco, 0.82),
+        200: _mistura(base, branco, 0.62),
+        300: _mistura(base, branco, 0.38),
+        400: _mistura(base, branco, 0.14),
+        500: base,
+        600: _mistura(base, texto, 0.6),
+        700: texto,
     }
     linhas = [f'--gold-{k}:{" ".join(map(str, v))}' for k, v in tons.items()]
-    linhas += [
-        f'--cream-{k}:{" ".join(map(str, _rgb(v)))}'
-        for k, v in zip((50, 100, 200, 300), fundos)
-    ]
+    linhas += [f'--cream-{k}:{" ".join(map(str, _rgb(v)))}' for k, v in zip((50, 100, 200, 300), fundos)]
     linhas.append(f'--ink:{" ".join(map(str, _rgb(tinta)))}')
     linhas.append(f'--font-titulo:{FONTES.get(fonte, FONTES["cormorant"])[1]}')
     return ';'.join(linhas)

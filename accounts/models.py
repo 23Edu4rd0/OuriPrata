@@ -7,9 +7,7 @@ from catalogo.models import Product
 
 
 class Profile(models.Model):
-    user = models.OneToOneField(
-        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='profile'
-    )
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='profile')
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
@@ -26,9 +24,7 @@ class Wishlist(models.Model):
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='wishlist_items'
     )
-    product = models.ForeignKey(
-        Product, on_delete=models.CASCADE, related_name='wishlisted_by'
-    )
+    product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name='wishlisted_by')
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -43,9 +39,7 @@ class BrowsingHistory(models.Model):
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='browsing_history'
     )
-    product = models.ForeignKey(
-        Product, on_delete=models.CASCADE, related_name='+'
-    )
+    product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name='+')
     viewed_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

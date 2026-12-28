@@ -18,10 +18,15 @@ class PainelEmailBackend(SMTPBackend):
         cfg = IntegrationConfig.load()
         self.configurado = cfg.smtp_ready
         super().__init__(
-            host=cfg.smtp_host, port=cfg.smtp_port, username=cfg.smtp_user,
-            password=cfg.smtp_password, use_tls=cfg.smtp_port != 465,  # noqa: PLR2004
-            use_ssl=cfg.smtp_port == 465, timeout=10,  # noqa: PLR2004
-            fail_silently=kwargs.get('fail_silently', False))
+            host=cfg.smtp_host,
+            port=cfg.smtp_port,
+            username=cfg.smtp_user,
+            password=cfg.smtp_password,
+            use_tls=cfg.smtp_port != 465,  # noqa: PLR2004
+            use_ssl=cfg.smtp_port == 465,
+            timeout=10,  # noqa: PLR2004
+            fail_silently=kwargs.get('fail_silently', False),
+        )
 
     def send_messages(self, email_messages):
         if not self.configurado:
@@ -42,10 +47,16 @@ def enviar(assunto, corpo, para, responder_para=None):
         # Quebra de linha no assunto seria injeção de cabeçalho; o Django barra
         # com erro, aqui só garantimos que nem chegue lá.
         assunto = ' '.join(assunto.split())
-        return bool(EmailMessage(
-            assunto, corpo, settings.DEFAULT_FROM_EMAIL, para,
-            reply_to=[responder_para] if responder_para else None,
-            connection=get_connection()).send())
+        return bool(
+            EmailMessage(
+                assunto,
+                corpo,
+                settings.DEFAULT_FROM_EMAIL,
+                para,
+                reply_to=[responder_para] if responder_para else None,
+                connection=get_connection(),
+            ).send()
+        )
     except Exception:
         logger.exception('Falha ao enviar e-mail')
         return False
@@ -57,16 +68,22 @@ def _link(pedido):
 
 def _resumo(pedido):
     from .templatetags.loja import brl  # noqa: PLC0415
+
     linhas = [
         f'{i.quantity}x {i.name}{f" (tam. {i.variant})" if i.variant else ""} — {brl(i.total)}'
-        for i in pedido.items.all()]
-    linhas += ['', f'Entrega: {pedido.shipping_name} ({brl(pedido.shipping_price)})',
-               f'Total: {brl(pedido.total)}']
+        for i in pedido.items.all()
+    ]
+    linhas += [
+        '',
+        f'Entrega: {pedido.shipping_name} ({brl(pedido.shipping_price)})',
+        f'Total: {brl(pedido.total)}',
+    ]
     return '\n'.join(linhas)
 
 
 def pedido_recebido(pedido):
     from .auditoria import emails_dos_donos  # noqa: PLC0415
+
     site = SiteConfig.load()
     link = _link(pedido)
     enviar(
@@ -75,11 +92,14 @@ def pedido_recebido(pedido):
         f'{_resumo(pedido)}\n\n'
         + (f'Para pagar ou acompanhar: {link}\n\n' if link else '')
         + f'Obrigado,\n{site.brand_name}',
-        [pedido.customer_email], site.email)
-    enviar(f'Novo pedido {pedido.code}',
-           f'{pedido.customer_name} fez um pedido.\n\n{_resumo(pedido)}\n\n'
-           'Abra o painel para acompanhar.',
-           [site.email] if site.email else emails_dos_donos())
+        [pedido.customer_email],
+        site.email,
+    )
+    enviar(
+        f'Novo pedido {pedido.code}',
+        f'{pedido.customer_name} fez um pedido.\n\n{_resumo(pedido)}\n\nAbra o painel para acompanhar.',
+        [site.email] if site.email else emails_dos_donos(),
+    )
 
 
 def situacao_mudou(pedido):
@@ -90,16 +110,21 @@ def situacao_mudou(pedido):
         f'Pedido {pedido.code}: {pedido.get_status_display().lower()}',
         f'Olá, {pedido.customer_name.split()[0]}!\n\nSeu pedido {pedido.code} agora está: '
         f'{pedido.get_status_display()}.\n\n{extra}'
-        + (f'Detalhes: {link}\n\n' if link else '') + site.brand_name,
-        [pedido.customer_email], site.email)
+        + (f'Detalhes: {link}\n\n' if link else '')
+        + site.brand_name,
+        [pedido.customer_email],
+        site.email,
+    )
 
 
 def avisar_alteracao_sensivel(acao, user):
     from .auditoria import emails_dos_donos  # noqa: PLC0415
+
     site = SiteConfig.load()
     enviar(
         f'Alteração de segurança em {site.brand_name}',
         f'{acao}\nFeita por: {user.get_username() if user else "desconhecido"}\n\n'
         'Se não foi você, entre no painel agora, troque sua senha e confira a '
         'conta de recebimento.',
-        emails_dos_donos())
+        emails_dos_donos(),
+    )

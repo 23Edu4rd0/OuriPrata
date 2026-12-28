@@ -56,6 +56,11 @@ class Cotacao:
         return bool(self.lines) and not self.problems and not self.removed
 
 
+def limpo(valor, limite):
+    """Texto vindo do navegador. O Postgres recusa o caractere nulo."""
+    return str(valor or '').replace('\x00', '')[:limite]
+
+
 def normalizar_itens(bruto):
     """Limpa a lista vinda do navegador. Nada aqui é confiável."""
     itens = {}
@@ -64,8 +69,8 @@ def normalizar_itens(bruto):
     for item in bruto[:MAX_LINHAS]:
         if not isinstance(item, dict):
             continue
-        slug = str(item.get('slug') or '')[:60]
-        variante = str(item.get('variant') or '')[:30]
+        slug = limpo(item.get('slug'), 60)
+        variante = limpo(item.get('variant'), 30)
         try:
             qtd = int(item.get('quantity') or 0)
         except (TypeError, ValueError, OverflowError):
@@ -111,14 +116,16 @@ def validar_cupom(codigo, cotacao, email=''):
         raise ValueError('Este cupom já atingiu o limite de usos.')
     if cotacao.subtotal < cupom.min_subtotal:
         from .templatetags.loja import brl  # noqa: PLC0415
+
         raise ValueError(f'Este cupom vale para compras a partir de {brl(cupom.min_subtotal)}.')
     if email:
         limite = cupom.max_uses_per_customer
         if limite is not None and usados.filter(customer_email__iexact=email).count() >= limite:
             raise ValueError('Você já usou este cupom.')
-        if cupom.first_purchase_only and Order.objects.filter(
-            customer_email__iexact=email
-        ).exclude(status=Order.CANCELED).exists():
+        if (
+            cupom.first_purchase_only
+            and Order.objects.filter(customer_email__iexact=email).exclude(status=Order.CANCELED).exists()
+        ):
             raise ValueError('Este cupom vale só para a primeira compra.')
     if cupom.kind != Coupon.SHIPPING and not _base_do_cupom(cupom, cotacao):
         raise ValueError('Este cupom não vale para peças em promoção.')
@@ -126,8 +133,14 @@ def validar_cupom(codigo, cotacao, email=''):
 
 
 def _base_do_cupom(cupom, cotacao):
-    return sum((linha.total for linha in cotacao.lines
-                if cupom.applies_to_sale_items or not linha.product.is_on_sale), ZERO)
+    return sum(
+        (
+            linha.total
+            for linha in cotacao.lines
+            if cupom.applies_to_sale_items or not linha.product.is_on_sale
+        ),
+        ZERO,
+    )
 
 
 def _aplicar_cupom(cotacao, codigo, email):
@@ -156,8 +169,12 @@ def _opcoes_de_entrega(cotacao, cep):
         if cotacao.coupon and cotacao.coupon.kind == Coupon.SHIPPING:
             preco = ZERO
         cotacao.shipping_options.append({
-            'id': opcao.pk, 'name': opcao.name, 'days': opcao.days,
-            'price': preco, 'is_pickup': opcao.is_pickup})
+            'id': opcao.pk,
+            'name': opcao.name,
+            'days': opcao.days,
+            'price': preco,
+            'is_pickup': opcao.is_pickup,
+        })
 
 
 def cotar(itens, *, cupom='', cep='', entrega=None, email='', pagamento='', produtos=None):
@@ -171,8 +188,7 @@ def cotar(itens, *, cupom='', cep='', entrega=None, email='', pagamento='', prod
         _aplicar_cupom(cotacao, cupom, email)
     if cotacao.lines:
         _opcoes_de_entrega(cotacao, cep)
-    cotacao.shipping = next(
-        (o for o in cotacao.shipping_options if str(o['id']) == str(entrega)), None)
+    cotacao.shipping = next((o for o in cotacao.shipping_options if str(o['id']) == str(entrega)), None)
 
     parcial = cotacao.subtotal - cotacao.discount
     if pagamento == Order.PIX:

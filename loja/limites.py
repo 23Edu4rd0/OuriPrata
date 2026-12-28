@@ -50,8 +50,11 @@ def registrar(acao, quem, segundos):
         try:
             with transaction.atomic():
                 RateLimitCounter.objects.create(
-                    key=chave, window=janela, count=1,
-                    expires_at=timezone.now() + timedelta(seconds=segundos * 2))
+                    key=chave,
+                    window=janela,
+                    count=1,
+                    expires_at=timezone.now() + timedelta(seconds=segundos * 2),
+                )
         except IntegrityError:
             linhas.update(count=F('count') + 1)
     if random.random() < 0.01:  # noqa: PLR2004, S311 - faxina ocasional

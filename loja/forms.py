@@ -14,16 +14,19 @@ class EstiloMixin:
         super().__init__(*args, **kwargs)
         for campo in self.fields.values():
             tipo = campo.widget
-            if not isinstance(tipo, (forms.CheckboxInput, forms.CheckboxSelectMultiple,
-                                     forms.RadioSelect, forms.HiddenInput)):
+            if not isinstance(
+                tipo,
+                (forms.CheckboxInput, forms.CheckboxSelectMultiple, forms.RadioSelect, forms.HiddenInput),
+            ):
                 tipo.attrs['class'] = f'{tipo.attrs.get("class", "")} {CLASSE}'.strip()
 
 
 class HoneypotMixin(forms.Form):
     """Campo invisível: pessoas deixam vazio, robôs preenchem."""
 
-    site_url = forms.CharField(required=False, widget=forms.TextInput(
-        attrs={'tabindex': '-1', 'autocomplete': 'off'}))
+    site_url = forms.CharField(
+        required=False, widget=forms.TextInput(attrs={'tabindex': '-1', 'autocomplete': 'off'})
+    )
 
     @property
     def parece_robo(self):
@@ -31,18 +34,30 @@ class HoneypotMixin(forms.Form):
 
 
 class CheckoutForm(EstiloMixin, forms.ModelForm):
-    aceite = forms.BooleanField(
-        error_messages={'required': 'É preciso aceitar para continuar.'})
+    aceite = forms.BooleanField(error_messages={'required': 'É preciso aceitar para continuar.'})
 
     class Meta:
         model = Order
-        fields = ['customer_name', 'customer_email', 'customer_phone', 'customer_cpf',
-                  'cep', 'street', 'number', 'complement', 'district', 'city', 'state',
-                  'customer_note']
+        fields = [
+            'customer_name',
+            'customer_email',
+            'customer_phone',
+            'customer_cpf',
+            'cep',
+            'street',
+            'number',
+            'complement',
+            'district',
+            'city',
+            'state',
+            'customer_note',
+        ]
         widgets = {
             'customer_name': forms.TextInput(attrs={'autocomplete': 'name'}),
             'customer_email': forms.EmailInput(attrs={'autocomplete': 'email'}),
-            'customer_phone': forms.TextInput(attrs={'autocomplete': 'tel-national', 'inputmode': 'tel', 'type': 'tel'}),
+            'customer_phone': forms.TextInput(
+                attrs={'autocomplete': 'tel-national', 'inputmode': 'tel', 'type': 'tel'}
+            ),
             'customer_cpf': forms.TextInput(attrs={'inputmode': 'numeric', 'autocomplete': 'off'}),
             'cep': forms.TextInput(attrs={'autocomplete': 'postal-code', 'inputmode': 'numeric'}),
             'street': forms.TextInput(attrs={'autocomplete': 'address-line1'}),
@@ -125,22 +140,29 @@ class ConsultaForm(ContatoForm):
 
     def __init__(self, *args, **kwargs):
         from catalogo.models import Material, Occasion  # noqa: PLC0415
+
         super().__init__(*args, **kwargs)
         self.fields['text'].label = 'Conte o que você imagina'
 
         def opcoes(vazio, valores):
             return [('', vazio)] + [(v, v) for v in valores]
+
         self.fields['tipo'].choices = opcoes('Ainda não sei', self.TIPOS)
         self.fields['metal'].choices = opcoes(
-            'Sem preferência', Material.objects.values_list('name', flat=True))
+            'Sem preferência', Material.objects.values_list('name', flat=True)
+        )
         self.fields['ocasiao'].choices = opcoes(
-            'Sem ocasião definida', Occasion.objects.values_list('name', flat=True))
+            'Sem ocasião definida', Occasion.objects.values_list('name', flat=True)
+        )
         self.fields['orcamento'].choices = opcoes('Prefiro conversar', self.ORCAMENTOS)
 
     def save(self, commit=True):
         self.instance.kind = 'consulta'
-        extras = [f'{self.fields[c].label}: {self.cleaned_data[c]}'
-                  for c in ('tipo', 'metal', 'ocasiao', 'orcamento') if self.cleaned_data[c]]
+        extras = [
+            f'{self.fields[c].label}: {self.cleaned_data[c]}'
+            for c in ('tipo', 'metal', 'ocasiao', 'orcamento')
+            if self.cleaned_data[c]
+        ]
         if extras:
             self.instance.text = '\n'.join(extras) + '\n\n' + self.cleaned_data['text']
         return super().save(commit)

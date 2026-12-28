@@ -21,8 +21,12 @@ from .models import Category, Collection, Material, Occasion, Product, Review
 POR_PAGINA = 24
 MINIMO_BUSCA = 2
 TONS_DE_PELE = [
-    ('#f6dcc8', 'Muito claro'), ('#e8bd9c', 'Claro'), ('#cf9a72', 'Médio'),
-    ('#a86f47', 'Moreno'), ('#7a4a2d', 'Escuro'), ('#4f2f20', 'Muito escuro'),
+    ('#f6dcc8', 'Muito claro'),
+    ('#e8bd9c', 'Claro'),
+    ('#cf9a72', 'Médio'),
+    ('#a86f47', 'Moreno'),
+    ('#7a4a2d', 'Escuro'),
+    ('#4f2f20', 'Muito escuro'),
 ]
 
 
@@ -40,6 +44,11 @@ def _decimal(valor):
     return numero if numero.is_finite() and 0 <= numero < 10**8 else None  # noqa: PLR2004
 
 
+def _id(valor):
+    """Identificador vindo da URL, ou vazio se não couber no banco."""
+    return valor if valor.isdecimal() and len(valor) < 10 else ''  # noqa: PLR2004
+
+
 def _listar(request, produtos, contexto, relevancia=None):
     """Filtros, ordenação e paginação de qualquer lista de peças.
 
@@ -48,8 +57,8 @@ def _listar(request, produtos, contexto, relevancia=None):
     """
     precos = _precos_visiveis()
     get = request.GET
-    materiais = [m for m in get.getlist('material') if m.isdigit()]
-    ocasiao = get.get('ocasiao', '')
+    materiais = [m for m in get.getlist('material') if _id(m)]
+    ocasiao = _id(get.get('ocasiao', ''))
     genero = get.get('genero', '')
     ordem = get.get('ordenar', '')
     minimo = _decimal(get.get('preco_min')) if precos else None
@@ -64,7 +73,7 @@ def _listar(request, produtos, contexto, relevancia=None):
         produtos = produtos.filter(effective_price__lte=maximo)
     if materiais:
         produtos = produtos.filter(material_id__in=materiais)
-    if ocasiao.isdigit():
+    if ocasiao:
         produtos = produtos.filter(occasion_id=ocasiao)
     if genero in dict(Product.GENDER_CHOICES):
         # Quem procura "feminino" também quer ver as unissex.
@@ -73,19 +82,19 @@ def _listar(request, produtos, contexto, relevancia=None):
         produtos = produtos.on_sale()
     if disponivel:
         produtos = produtos.exclude(variants__isnull=True, stock_quantity=0).exclude(
-            pk__in=Product.objects.filter(variants__isnull=False)
-            .exclude(variants__stock__gt=0).values('pk'))
+            pk__in=Product.objects.filter(variants__isnull=False).exclude(variants__stock__gt=0).values('pk')
+        )
 
     ordens = {'recentes': ['-created_at']}
     if precos:
-        ordens |= {'preco_asc': ['effective_price', 'name'],
-                   'preco_desc': ['-effective_price', 'name']}
+        ordens |= {'preco_asc': ['effective_price', 'name'], 'preco_desc': ['-effective_price', 'name']}
     if ordem in ordens:
         # Peças sem preço ficam no fim nos dois sentidos.
         produtos = produtos.order_by(*ordens[ordem])
         if ordem.startswith('preco'):
             produtos = list(produtos.filter(price__isnull=False).for_cards()) + list(
-                produtos.filter(price__isnull=True).for_cards())
+                produtos.filter(price__isnull=True).for_cards()
+            )
         else:
             produtos = produtos.for_cards()
     elif relevancia is not None:
@@ -95,22 +104,33 @@ def _listar(request, produtos, contexto, relevancia=None):
         produtos = produtos.for_cards()
 
     pagina = Paginator(produtos, POR_PAGINA).get_page(get.get('pagina'))
-    ativos = sum(map(bool, [materiais, ocasiao.isdigit(), genero, minimo is not None,
-                            maximo is not None, promocao, disponivel]))
-    return render(request, 'landing_page/produtos/listagem.html', {
-        'products': pagina, 'total_products': pagina.paginator.count,
-        'all_categories': Category.objects.all(),
-        'materials': Material.objects.filter(products__is_active=True).distinct(),
-        'occasions': Occasion.objects.filter(products__is_active=True).distinct(),
-        'gender_choices': Product.GENDER_CHOICES,
-        'filtros': {
-            'materiais': materiais, 'ocasiao': ocasiao, 'genero': genero, 'ordenar': ordem,
-            'preco_min': get.get('preco_min', '') if minimo is not None else '',
-            'preco_max': get.get('preco_max', '') if maximo is not None else '',
-            'promocao': promocao, 'disponivel': disponivel, 'ativos': ativos,
+    ativos = sum(
+        map(bool, [materiais, ocasiao, genero, minimo is not None, maximo is not None, promocao, disponivel])
+    )
+    return render(
+        request,
+        'landing_page/produtos/listagem.html',
+        {
+            'products': pagina,
+            'total_products': pagina.paginator.count,
+            'all_categories': Category.objects.all(),
+            'materials': Material.objects.filter(products__is_active=True).distinct(),
+            'occasions': Occasion.objects.filter(products__is_active=True).distinct(),
+            'gender_choices': Product.GENDER_CHOICES,
+            'filtros': {
+                'materiais': materiais,
+                'ocasiao': ocasiao,
+                'genero': genero,
+                'ordenar': ordem,
+                'preco_min': get.get('preco_min', '') if minimo is not None else '',
+                'preco_max': get.get('preco_max', '') if maximo is not None else '',
+                'promocao': promocao,
+                'disponivel': disponivel,
+                'ativos': ativos,
+            },
+            **contexto,
         },
-        **contexto,
-    })
+    )
 
 
 def home(request):
@@ -123,31 +143,30 @@ def home(request):
         contexto['vantagens'] = Benefit.objects.filter(place='home', is_active=True)
     if 'categorias' in chaves:
         contexto['categories'] = Category.objects.annotate(
-            total=Count('products', filter=Q(products__is_active=True)))
+            total=Count('products', filter=Q(products__is_active=True))
+        )
     if 'lancamentos' in chaves:
         contexto['new_arrivals'] = publicados.for_cards().order_by('-created_at')[:12]
     if 'destaques' in chaves:
         contexto['featured_products'] = publicados.filter(featured=True).for_cards()[:12]
     if 'promocoes' in chaves and _precos_visiveis():
-        contexto['promo_products'] = (
-            publicados.on_sale().for_cards().order_by('-created_at')[:12])
+        contexto['promo_products'] = publicados.on_sale().for_cards().order_by('-created_at')[:12]
         if vendas_abertas():
             contexto['cupons'] = Coupon.objects.valid_now().filter(is_public=True)[:3]
     if 'colecoes' in chaves:
         contexto['featured_collections'] = Collection.objects.filter(featured=True).annotate(
-            total=Count('products', filter=Q(products__is_active=True)))[:3]
+            total=Count('products', filter=Q(products__is_active=True))
+        )[:3]
     if 'estacao' in chaves:
         estacao = Collection.objects.filter(is_season=True).first()
         contexto['season_collection'] = estacao
-        contexto['season_products'] = (
-            estacao.products.published().for_cards()[:12] if estacao else [])
+        contexto['season_products'] = estacao.products.published().for_cards()[:12] if estacao else []
     if 'depoimentos' in chaves:
         contexto['depoimentos'] = Testimonial.objects.filter(is_active=True)[:6]
     if 'perguntas' in chaves:
         contexto['perguntas'] = Faq.objects.filter(is_active=True)[:6]
     if 'provador' in chaves:
-        contexto['peca_provador'] = (
-            publicados.exclude(try_on_type='').exclude(image='').for_cards().first())
+        contexto['peca_provador'] = publicados.exclude(try_on_type='').exclude(image='').for_cards().first()
     return render(request, 'landing_page/home.html', contexto)
 
 
@@ -158,8 +177,7 @@ def page(request, slug):
 
 
 def faq(request):
-    return render(request, 'landing_page/paginas/faq.html', {
-        'perguntas': Faq.objects.filter(is_active=True)})
+    return render(request, 'landing_page/paginas/faq.html', {'perguntas': Faq.objects.filter(is_active=True)})
 
 
 def _peca_visivel(request, slug):
@@ -181,7 +199,10 @@ def _dados_estruturados(request, product, stats):
     """Ficha da peça para o Google (schema.org), com preço e nota."""
     url = request.build_absolute_uri(product.get_absolute_url())
     dados = {
-        '@context': 'https://schema.org', '@type': 'Product', 'name': product.name, 'url': url,
+        '@context': 'https://schema.org',
+        '@type': 'Product',
+        'name': product.name,
+        'url': url,
         'description': product.description or product.name,
         'brand': {'@type': 'Brand', 'name': SiteConfig.load().brand_name},
     }
@@ -192,20 +213,27 @@ def _dados_estruturados(request, product, stats):
     if product.current_price and _precos_visiveis():
         estoque = 'OutOfStock' if product.is_out_of_stock else 'InStock'
         dados['offers'] = {
-            '@type': 'Offer', 'priceCurrency': 'BRL', 'price': f'{product.current_price:.2f}',
-            'availability': f'https://schema.org/{estoque}', 'url': url}
+            '@type': 'Offer',
+            'priceCurrency': 'BRL',
+            'price': f'{product.current_price:.2f}',
+            'availability': f'https://schema.org/{estoque}',
+            'url': url,
+        }
     if stats['total']:
         dados['aggregateRating'] = {
-            '@type': 'AggregateRating', 'ratingValue': round(stats['avg'], 1),
-            'reviewCount': stats['total']}
+            '@type': 'AggregateRating',
+            'ratingValue': round(stats['avg'], 1),
+            'reviewCount': stats['total'],
+        }
     return dados
 
 
 def product_detail(request, slug):
     product = _peca_visivel(request, slug)
     publicados = Product.objects.published().exclude(pk=product.pk)
-    related = list(publicados.filter(category=product.category).for_cards()[:4]) \
-        if product.category_id else []
+    related = (
+        list(publicados.filter(category=product.category).for_cards()[:4]) if product.category_id else []
+    )
 
     reviews = product.reviews.filter(is_visible=True).select_related('user')
     stats = reviews.aggregate(avg=Avg('rating'), total=Count('id'))
@@ -213,26 +241,39 @@ def product_detail(request, slug):
     recently_viewed, user_review = [], None
     if request.user.is_authenticated:
         _registrar_visita(request.user, product)
-        ids = list(BrowsingHistory.objects.filter(user=request.user)
-                   .exclude(product=product).values('product_id')
-                   .annotate(ultima=Max('viewed_at')).order_by('-ultima')
-                   .values_list('product_id', flat=True)[:4])
+        ids = list(
+            BrowsingHistory.objects
+            .filter(user=request.user)
+            .exclude(product=product)
+            .values('product_id')
+            .annotate(ultima=Max('viewed_at'))
+            .order_by('-ultima')
+            .values_list('product_id', flat=True)[:4]
+        )
         por_id = {p.id: p for p in publicados.filter(id__in=ids).for_cards()}
         recently_viewed = [por_id[i] for i in ids if i in por_id]
         user_review = product.reviews.filter(user=request.user).first()
 
-    return render(request, 'landing_page/produtos/product_detail.html', {
-        'product': product, 'variants': product.variant_list,
-        'related_products': related, 'recently_viewed': recently_viewed,
-        'reviews': reviews[:50], 'avg_rating': stats['avg'] or 0,
-        'avg_rating_int': round(stats['avg'] or 0), 'review_count': stats['total'],
-        'user_review': user_review, 'rating_range': range(1, 6),
-        'dados_ld': _dados_estruturados(request, product, stats),
-        'garantias': Benefit.objects.filter(place='peca', is_active=True)[:3],
-        'url_absoluta': request.build_absolute_uri(product.get_absolute_url()),
-        'imagem_absoluta': (
-            request.build_absolute_uri(product.image.url) if product.image else ''),
-    })
+    return render(
+        request,
+        'landing_page/produtos/product_detail.html',
+        {
+            'product': product,
+            'variants': product.variant_list,
+            'related_products': related,
+            'recently_viewed': recently_viewed,
+            'reviews': reviews[:50],
+            'avg_rating': stats['avg'] or 0,
+            'avg_rating_int': round(stats['avg'] or 0),
+            'review_count': stats['total'],
+            'user_review': user_review,
+            'rating_range': range(1, 6),
+            'dados_ld': _dados_estruturados(request, product, stats),
+            'garantias': Benefit.objects.filter(place='peca', is_active=True)[:3],
+            'url_absoluta': request.build_absolute_uri(product.get_absolute_url()),
+            'imagem_absoluta': (request.build_absolute_uri(product.image.url) if product.image else ''),
+        },
+    )
 
 
 @login_required
@@ -250,14 +291,18 @@ def submit_review(request, slug):
 
     comment = request.POST.get('comment', '').strip()[:1000]
     review, created = Review.objects.update_or_create(
-        product=product, user=request.user,
-        defaults={'rating': rating, 'comment': comment})
+        product=product, user=request.user, defaults={'rating': rating, 'comment': comment}
+    )
     stats = product.reviews.filter(is_visible=True).aggregate(avg=Avg('rating'), total=Count('id'))
     return JsonResponse({
-        'ok': True, 'created': created, 'rating': review.rating, 'comment': review.comment,
+        'ok': True,
+        'created': created,
+        'rating': review.rating,
+        'comment': review.comment,
         'username': nome_publico(request.user),
         'date': timezone.localtime(review.created_at).strftime('%d/%m/%Y'),
-        'avg_rating': round(stats['avg'] or 0, 1), 'review_count': stats['total'],
+        'avg_rating': round(stats['avg'] or 0, 1),
+        'review_count': stats['total'],
     })
 
 
@@ -270,33 +315,46 @@ def product_cards(request):
     """Cards atuais para uma lista de slugs (favoritos guardados no aparelho)."""
     slugs = request.GET.get('slugs', '').split(',')[:60]
     por_slug = {p.slug: p for p in Product.objects.published().filter(slug__in=slugs).for_cards()}
-    return render(request, 'landing_page/produtos/_cards.html', {
-        'products': [por_slug[s] for s in slugs if s in por_slug]})
+    return render(
+        request,
+        'landing_page/produtos/_cards.html',
+        {'products': [por_slug[s] for s in slugs if s in por_slug]},
+    )
 
 
 def all_products(request):
-    return _listar(request, Product.objects.published(), {
-        'page_title': 'Coleção completa',
-        'page_subtitle': 'Todas as peças disponíveis, em ouro e prata.',
-    })
+    return _listar(
+        request,
+        Product.objects.published(),
+        {
+            'page_title': 'Coleção completa',
+            'page_subtitle': 'Todas as peças disponíveis, em ouro e prata.',
+        },
+    )
 
 
 def products_by_category(request, category_slug):
     category = get_object_or_404(Category, slug=category_slug)
-    return _listar(request, Product.objects.published().filter(category=category), {
-        'current_category': category, 'page_title': category.name})
+    return _listar(
+        request,
+        Product.objects.published().filter(category=category),
+        {'current_category': category, 'page_title': category.name},
+    )
 
 
 def promotions(request):
     if not _precos_visiveis():
         raise Http404
-    return _listar(request, Product.objects.published().on_sale(), {
-        'page_title': 'Promoções',
-        'cupons': (Coupon.objects.valid_now().filter(is_public=True)
-                   if vendas_abertas() else []),
-        'is_promotions': True,
-        'texto_vazio': 'Nenhuma peça em promoção no momento.',
-    })
+    return _listar(
+        request,
+        Product.objects.published().on_sale(),
+        {
+            'page_title': 'Promoções',
+            'cupons': (Coupon.objects.valid_now().filter(is_public=True) if vendas_abertas() else []),
+            'is_promotions': True,
+            'texto_vazio': 'Nenhuma peça em promoção no momento.',
+        },
+    )
 
 
 def search_products(request):
@@ -312,11 +370,18 @@ def search_products(request):
         # Filtrar por preço revelaria valores que a loja escolheu não mostrar.
         achados, consulta = buscar(' '.join(consulta.termos), base)
     return _listar(
-        request, base.filter(pk__in=[p.pk for p in achados]),
-        {'is_search': True, 'page_title': f'Resultados para “{query}”', 'search_query': query,
-         'consulta': consulta, 'categoria_busca': categoria,
-         'sugestoes': [] if achados else base.filter(featured=True).for_cards()[:4]},
-        relevancia=achados)
+        request,
+        base.filter(pk__in=[p.pk for p in achados]),
+        {
+            'is_search': True,
+            'page_title': f'Resultados para “{query}”',
+            'search_query': query,
+            'consulta': consulta,
+            'categoria_busca': categoria,
+            'sugestoes': [] if achados else base.filter(featured=True).for_cards()[:4],
+        },
+        relevancia=achados,
+    )
 
 
 @require_GET
@@ -332,46 +397,77 @@ def search_suggestions(request):
         achados, consulta = buscar(' '.join(consulta.termos))
     termos = set(consulta.corrigido.split() or consulta.termos)
     categorias = [
-        {'name': c.name, 'url': c.get_absolute_url()} for c in Category.objects.all()
-        if any(c.slug.startswith(t) or t.startswith(c.slug.rstrip('s')) for t in termos)]
+        {'name': c.name, 'url': c.get_absolute_url()}
+        for c in Category.objects.all()
+        if any(c.slug.startswith(t) or t.startswith(c.slug.rstrip('s')) for t in termos)
+    ]
     return JsonResponse({
-        'query': query, 'corrected': consulta.corrigido, 'categories': categorias[:3],
+        'query': query,
+        'corrected': consulta.corrigido,
+        'categories': categorias[:3],
         'total': len(achados),
-        'suggestions': [{
-            'name': p.name, 'url': p.get_absolute_url(),
-            'image': p.image.url if p.image else None,
-            'price': (brl(p.current_price) or 'Consulte') if precos else '',
-        } for p in achados[:6]],
+        'suggestions': [
+            {
+                'name': p.name,
+                'url': p.get_absolute_url(),
+                'image': p.image.url if p.image else None,
+                'price': (brl(p.current_price) or 'Consulte') if precos else '',
+            }
+            for p in achados[:6]
+        ],
     })
 
 
 def collection_list(request):
-    return render(request, 'landing_page/colecoes/collection_list.html', {
-        'collections': Collection.objects.annotate(
-            total=Count('products', filter=Q(products__is_active=True)))})
+    return render(
+        request,
+        'landing_page/colecoes/collection_list.html',
+        {
+            'collections': Collection.objects.annotate(
+                total=Count('products', filter=Q(products__is_active=True))
+            )
+        },
+    )
 
 
 def collection_detail(request, slug):
     collection = get_object_or_404(Collection, slug=slug)
-    return _listar(request, collection.products.published(), {
-        'collection': collection, 'page_title': collection.name,
-        'page_subtitle': collection.description,
-        'texto_vazio': 'Nenhuma peça nesta coleção por enquanto.'})
+    return _listar(
+        request,
+        collection.products.published(),
+        {
+            'collection': collection,
+            'page_title': collection.name,
+            'page_subtitle': collection.description,
+            'texto_vazio': 'Nenhuma peça nesta coleção por enquanto.',
+        },
+    )
 
 
 def try_on(request):
     """Provador virtual. A foto do cliente não passa por aqui."""
     if not SiteConfig.load().try_on_active:
         raise Http404
-    pecas = [p for p in Product.objects.published().exclude(try_on_type='').for_cards()[:60]
-             if p.try_on_available]
-    return render(request, 'landing_page/provador/provador.html', {
-        'tons': TONS_DE_PELE, 'pecas': pecas, 'selecionada': request.GET.get('peca', '')})
+    pecas = [
+        p for p in Product.objects.published().exclude(try_on_type='').for_cards()[:60] if p.try_on_available
+    ]
+    return render(
+        request,
+        'landing_page/provador/provador.html',
+        {'tons': TONS_DE_PELE, 'pecas': pecas, 'selecionada': request.GET.get('peca', '')},
+    )
 
 
 @require_GET
 def robots(request):
-    linhas = ['User-agent: *', 'Disallow: /painel/', 'Disallow: /admin/', 'Disallow: /conta/',
-              'Disallow: /pedido/', 'Disallow: /finalizar/', 'Disallow: /carrinho/',
-              f'Sitemap: {request.build_absolute_uri(reverse("sitemap"))}']
+    linhas = [
+        'User-agent: *',
+        'Disallow: /painel/',
+        'Disallow: /admin/',
+        'Disallow: /conta/',
+        'Disallow: /pedido/',
+        'Disallow: /finalizar/',
+        'Disallow: /carrinho/',
+        f'Sitemap: {request.build_absolute_uri(reverse("sitemap"))}',
+    ]
     return HttpResponse('\n'.join(linhas), content_type='text/plain')

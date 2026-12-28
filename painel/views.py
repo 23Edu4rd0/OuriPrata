@@ -57,12 +57,16 @@ def so_dono(view):
             messages.error(request, 'Só quem tem acesso de dono pode abrir esta tela.')
             return redirect('painel:inicio')
         return view(request, *args, **kwargs)
+
     return interna
 
 
 def _rotulos(form):
-    return ', '.join(str(form.fields[c].label or c) for c in form.changed_data
-                     if c in form.fields and c not in {'senha_atual', 'codigo'})
+    return ', '.join(
+        str(form.fields[c].label or c)
+        for c in form.changed_data
+        if c in form.fields and c not in {'senha_atual', 'codigo'}
+    )
 
 
 def _paginar(request, qs, por=30):
@@ -71,32 +75,40 @@ def _paginar(request, qs, por=30):
 
 # --- Início -----------------------------------------------------------------
 
+
 def inicio(request):
     cancelar_vencidos()
     mes = timezone.now() - timedelta(days=30)
-    pagos = Order.objects.filter(paid_at__gte=mes).exclude(
-        status__in=[Order.CANCELED, Order.REFUNDED])
+    pagos = Order.objects.filter(paid_at__gte=mes).exclude(status__in=[Order.CANCELED, Order.REFUNDED])
     resumo = pagos.aggregate(total=Sum('total'), qtd=Count('id'))
     qtd = resumo['qtd'] or 0
     produtos = Product.objects.published().prefetch_related('variants')
     falta = [r for r in requisitos() if not r[1]]
-    return render(request, 'painel/inicio.html', {
-        'vendido': resumo['total'] or 0, 'pedidos_pagos': qtd,
-        'ticket': (resumo['total'] / qtd) if qtd else 0,
-        'a_conferir': Order.objects.filter(
-            Q(status=Order.PENDING, payment_informed_at__isnull=False)
-            | ~Q(attention='')).count(),
-        'a_enviar': Order.objects.filter(status__in=[Order.PAID, Order.PREPARING]).count(),
-        'aguardando': Order.objects.filter(status=Order.PENDING).count(),
-        'mensagens_novas': ContactMessage.objects.filter(is_done=False).count(),
-        'estoque_baixo': [p for p in produtos if p.is_low_stock or p.is_out_of_stock][:8],
-        'total_pecas': produtos.count(),
-        'sem_foto': produtos.filter(Q(image='') | Q(image__isnull=True)).count(),
-        'recentes': Order.objects.all()[:6], 'falta': falta, 'aberta': vendas_abertas(),
-    })
+    return render(
+        request,
+        'painel/inicio.html',
+        {
+            'vendido': resumo['total'] or 0,
+            'pedidos_pagos': qtd,
+            'ticket': (resumo['total'] / qtd) if qtd else 0,
+            'a_conferir': Order.objects.filter(
+                Q(status=Order.PENDING, payment_informed_at__isnull=False) | ~Q(attention='')
+            ).count(),
+            'a_enviar': Order.objects.filter(status__in=[Order.PAID, Order.PREPARING]).count(),
+            'aguardando': Order.objects.filter(status=Order.PENDING).count(),
+            'mensagens_novas': ContactMessage.objects.filter(is_done=False).count(),
+            'estoque_baixo': [p for p in produtos if p.is_low_stock or p.is_out_of_stock][:8],
+            'total_pecas': produtos.count(),
+            'sem_foto': produtos.filter(Q(image='') | Q(image__isnull=True)).count(),
+            'recentes': Order.objects.all()[:6],
+            'falta': falta,
+            'aberta': vendas_abertas(),
+        },
+    )
 
 
 # --- Pedidos ----------------------------------------------------------------
+
 
 def pedidos(request):
     cancelar_vencidos()
@@ -109,12 +121,19 @@ def pedidos(request):
     if busca:
         filtro = Q(customer_name__icontains=busca) | Q(customer_email__icontains=busca)
         numero = busca.upper().removeprefix('OP-').lstrip('0')
-        if numero.isdigit() and len(numero) < 12:  # noqa: PLR2004
+        if numero.isdecimal() and len(numero) < 10:  # noqa: PLR2004
             filtro |= Q(pk=numero)
         qs = qs.filter(filtro)
-    return render(request, 'painel/pedidos.html', {
-        'pagina': _paginar(request, qs), 'situacao': situacao, 'busca': busca,
-        'situacoes': [('', 'Todos'), ('conferir', 'Conferir'), *Order.STATUS]})
+    return render(
+        request,
+        'painel/pedidos.html',
+        {
+            'pagina': _paginar(request, qs),
+            'situacao': situacao,
+            'busca': busca,
+            'situacoes': [('', 'Todos'), ('conferir', 'Conferir'), *Order.STATUS],
+        },
+    )
 
 
 def pedido(request, pk):
@@ -157,6 +176,7 @@ def pedido_resolver(request, pk):
 
 # --- Peças ------------------------------------------------------------------
 
+
 def pecas(request):
     qs = Product.objects.for_cards()
     busca, filtro = request.GET.get('q', '').strip(), request.GET.get('filtro', '')
@@ -164,14 +184,21 @@ def pecas(request):
         qs = qs.on_sale()
     elif filtro == 'rascunho':
         qs = qs.filter(is_active=False)
-    elif filtro.isdigit():
+    elif filtro.isdecimal() and len(filtro) < 10:  # noqa: PLR2004
         qs = qs.filter(category_id=filtro)
     if busca:
         alvo = normalizar(busca)
         qs = [p for p in qs if alvo in normalizar(f'{p.name} {p.sku} {p.search_terms}')]
-    return render(request, 'painel/pecas.html', {
-        'pagina': _paginar(request, qs), 'busca': busca, 'filtro': filtro,
-        'categorias': Category.objects.all()})
+    return render(
+        request,
+        'painel/pecas.html',
+        {
+            'pagina': _paginar(request, qs),
+            'busca': busca,
+            'filtro': filtro,
+            'categorias': Category.objects.all(),
+        },
+    )
 
 
 def peca(request, pk=None):
@@ -192,9 +219,17 @@ def peca(request, pk=None):
             messages.success(request, f'“{obj.name}” foi salva.')
             return redirect('painel:peca_nova' if 'mais_uma' in request.POST else 'painel:pecas')
         messages.error(request, 'Confira os campos destacados.')
-    return render(request, 'painel/peca.html', {
-        'form': form, 'fotos': fotos, 'tamanhos': tamanhos, 'obj': obj if pk else None,
-        'pode_cadastrar': Material.objects.exists()})
+    return render(
+        request,
+        'painel/peca.html',
+        {
+            'form': form,
+            'fotos': fotos,
+            'tamanhos': tamanhos,
+            'obj': obj if pk else None,
+            'pode_cadastrar': Material.objects.exists(),
+        },
+    )
 
 
 def _preparar_provador(request, obj, form):
@@ -204,8 +239,11 @@ def _preparar_provador(request, obj, form):
         return
     recorte = recortar_fundo(obj.image)
     if recorte is None:
-        messages.warning(request, 'Não consegui separar a peça do fundo da foto. Para o provador '
-                                  'ficar bom, envie um PNG sem fundo.')
+        messages.warning(
+            request,
+            'Não consegui separar a peça do fundo da foto. Para o provador '
+            'ficar bom, envie um PNG sem fundo.',
+        )
         return
     obj.try_on_image.save(recorte.name, recorte)
 
@@ -232,6 +270,7 @@ def peca_duplicar(request, pk):
 
 # --- Cadastros simples ------------------------------------------------------
 
+
 class Cadastro:
     """Descreve um cadastro para as telas genéricas de lista e edição."""
 
@@ -241,33 +280,67 @@ class Cadastro:
 
 
 CADASTROS = {
-    'categorias': Cadastro(Category, forms.CategoriaForm, 'Categorias',
-                           'Aparecem na página inicial e nos filtros.', novo='Nova categoria'),
-    'materiais': Cadastro(Material, forms.MaterialForm, 'Materiais',
-                          'Ex: Prata 925, Ouro 18k.', novo='Novo material'),
-    'ocasioes': Cadastro(Occasion, forms.OcasiaoForm, 'Ocasiões',
-                         'Ex: Casamento, Dia a dia.', novo='Nova ocasião'),
-    'colecoes': Cadastro(Collection, forms.ColecaoForm, 'Coleções',
-                         'Agrupe peças por tema ou estação.',
-                         [('Na página inicial', 'featured'), ('Da estação', 'is_season')],
-                         'Nova coleção'),
-    'cupons': Cadastro(Coupon, forms.CupomForm, 'Cupons',
-                       'Funcionam quando a venda online está ligada.',
-                       [('Desconto', 'label'), ('Situação', 'situation'), ('Usos', 'uses'),
-                        ('Divulgado', 'is_public')], 'Novo cupom'),
-    'entregas': Cadastro(ShippingOption, forms.EntregaForm, 'Entrega e frete',
-                         'O cliente vê as opções que atendem o CEP dele.',
-                         [('Prazo', 'days'), ('Preço', 'price'), ('Ativa', 'is_active')],
-                         'Nova forma de entrega'),
-    'depoimentos': Cadastro(Testimonial, forms.DepoimentoForm, 'Depoimentos',
-                            'Publique só depoimentos reais e com autorização do cliente.',
-                            [('Cidade', 'city'), ('Visível', 'is_active')], 'Novo depoimento'),
-    'vantagens': Cadastro(Benefit, forms.VantagemForm, 'Vantagens e garantias',
-                          'Frases curtas da página inicial e da página da peça.',
-                          [('Onde', 'get_place_display'), ('Visível', 'is_active')], 'Nova vantagem'),
-    'perguntas': Cadastro(Faq, forms.PerguntaForm, 'Perguntas frequentes',
-                          'Também são usadas pelo assistente para responder.',
-                          [('Visível', 'is_active')], 'Nova pergunta'),
+    'categorias': Cadastro(
+        Category,
+        forms.CategoriaForm,
+        'Categorias',
+        'Aparecem na página inicial e nos filtros.',
+        novo='Nova categoria',
+    ),
+    'materiais': Cadastro(
+        Material, forms.MaterialForm, 'Materiais', 'Ex: Prata 925, Ouro 18k.', novo='Novo material'
+    ),
+    'ocasioes': Cadastro(
+        Occasion, forms.OcasiaoForm, 'Ocasiões', 'Ex: Casamento, Dia a dia.', novo='Nova ocasião'
+    ),
+    'colecoes': Cadastro(
+        Collection,
+        forms.ColecaoForm,
+        'Coleções',
+        'Agrupe peças por tema ou estação.',
+        [('Na página inicial', 'featured'), ('Da estação', 'is_season')],
+        'Nova coleção',
+    ),
+    'cupons': Cadastro(
+        Coupon,
+        forms.CupomForm,
+        'Cupons',
+        'Funcionam quando a venda online está ligada.',
+        [('Desconto', 'label'), ('Situação', 'situation'), ('Usos', 'uses'), ('Divulgado', 'is_public')],
+        'Novo cupom',
+    ),
+    'entregas': Cadastro(
+        ShippingOption,
+        forms.EntregaForm,
+        'Entrega e frete',
+        'O cliente vê as opções que atendem o CEP dele.',
+        [('Prazo', 'days'), ('Preço', 'price'), ('Ativa', 'is_active')],
+        'Nova forma de entrega',
+    ),
+    'depoimentos': Cadastro(
+        Testimonial,
+        forms.DepoimentoForm,
+        'Depoimentos',
+        'Publique só depoimentos reais e com autorização do cliente.',
+        [('Cidade', 'city'), ('Visível', 'is_active')],
+        'Novo depoimento',
+    ),
+    'vantagens': Cadastro(
+        Benefit,
+        forms.VantagemForm,
+        'Vantagens e garantias',
+        'Frases curtas da página inicial e da página da peça.',
+        [('Onde', 'get_place_display'), ('Visível', 'is_active')],
+        'Nova vantagem',
+    ),
+    'perguntas': Cadastro(
+        Faq,
+        forms.PerguntaForm,
+        'Perguntas frequentes',
+        'Também são usadas pelo assistente para responder.',
+        [('Visível', 'is_active')],
+        'Nova pergunta',
+    ),
 }
 
 
@@ -286,8 +359,7 @@ def lista(request, nome):
     c = _cadastro(nome)
     pagina = _paginar(request, c.model.objects.all(), 50)
     linhas = [(o, [_valor(o, attr) for _, attr in c.colunas]) for o in pagina]
-    return render(request, 'painel/lista.html',
-                  {'c': c, 'nome': nome, 'pagina': pagina, 'linhas': linhas})
+    return render(request, 'painel/lista.html', {'c': c, 'nome': nome, 'pagina': pagina, 'linhas': linhas})
 
 
 def editar(request, nome, pk=None):
@@ -324,6 +396,7 @@ def excluir(request, nome, pk):
 
 # --- Avaliações e mensagens -------------------------------------------------
 
+
 def avaliacoes(request):
     if request.method == 'POST':
         r = get_object_or_404(Review, pk=request.POST.get('id'))
@@ -331,8 +404,11 @@ def avaliacoes(request):
         r.save(update_fields=['is_visible'])
         auditar(request, f'{"Mostrou" if r.is_visible else "Ocultou"} avaliação de {r.product.name}')
         return redirect(request.get_full_path())
-    return render(request, 'painel/avaliacoes.html', {
-        'pagina': _paginar(request, Review.objects.select_related('product', 'user'))})
+    return render(
+        request,
+        'painel/avaliacoes.html',
+        {'pagina': _paginar(request, Review.objects.select_related('product', 'user'))},
+    )
 
 
 def mensagens(request):
@@ -345,14 +421,17 @@ def mensagens(request):
             m.is_done = not m.is_done
             m.save(update_fields=['is_done'])
         return redirect(request.get_full_path())
-    return render(request, 'painel/mensagens.html', {
-        'pagina': _paginar(request, ContactMessage.objects.all())})
+    return render(
+        request, 'painel/mensagens.html', {'pagina': _paginar(request, ContactMessage.objects.all())}
+    )
 
 
 # --- Conteúdo ---------------------------------------------------------------
 
-def _config(request, form_class, titulo, template, acao, *, instancia, sensivel=False, extra=None,
-            com_user=False):
+
+def _config(
+    request, form_class, titulo, template, acao, *, instancia, sensivel=False, extra=None, com_user=False
+):
     kwargs = {'user': request.user} if com_user else {}
     form = form_class(request.POST or None, request.FILES or None, instance=instancia, **kwargs)
     if request.method == 'POST':
@@ -366,14 +445,26 @@ def _config(request, form_class, titulo, template, acao, *, instancia, sensivel=
 
 
 def aparencia(request):
-    return _config(request, forms.AparenciaForm, 'Aparência', 'painel/aparencia.html',
-                   'Alterou a aparência do site', instancia=SiteConfig.load(),
-                   extra={'paletas': tema.PALETAS.items()})
+    return _config(
+        request,
+        forms.AparenciaForm,
+        'Aparência',
+        'painel/aparencia.html',
+        'Alterou a aparência do site',
+        instancia=SiteConfig.load(),
+        extra={'paletas': tema.PALETAS.items()},
+    )
 
 
 def contato(request):
-    return _config(request, forms.ContatoLojaForm, 'Contato e dados legais', 'painel/contato.html',
-                   'Alterou contato e dados legais', instancia=SiteConfig.load())
+    return _config(
+        request,
+        forms.ContatoLojaForm,
+        'Contato e dados legais',
+        'painel/contato.html',
+        'Alterou contato e dados legais',
+        instancia=SiteConfig.load(),
+    )
 
 
 def pagina_inicial(request):
@@ -403,6 +494,7 @@ def pagina(request, pk):
 
 # --- Vendas e pagamentos (só donos) -----------------------------------------
 
+
 @so_dono
 def vendas(request):
     site = SiteConfig.load()
@@ -415,23 +507,41 @@ def vendas(request):
             return redirect('painel:vendas')
         form.save()
         estado = 'ligada' if site.sales_active else 'desligada'
-        auditar(request, f'Configurou vendas (venda online {estado})', _rotulos(form),
-                'sales_active' in form.changed_data)
-        messages.success(request, 'Venda online ligada. Faça um pedido de teste!'
-                         if 'sales_active' in form.changed_data and site.sales_active
-                         else 'Alterações salvas.')
+        auditar(
+            request,
+            f'Configurou vendas (venda online {estado})',
+            _rotulos(form),
+            'sales_active' in form.changed_data,
+        )
+        messages.success(
+            request,
+            'Venda online ligada. Faça um pedido de teste!'
+            if 'sales_active' in form.changed_data and site.sales_active
+            else 'Alterações salvas.',
+        )
         return redirect('painel:vendas')
-    return render(request, 'painel/vendas.html', {
-        'form': form, 'requisitos': lista_req, 'pronto': pronto, 'aberta': vendas_abertas(site)})
+    return render(
+        request,
+        'painel/vendas.html',
+        {'form': form, 'requisitos': lista_req, 'pronto': pronto, 'aberta': vendas_abertas(site)},
+    )
 
 
 @so_dono
 def pagamentos(request):
     from loja.views import url_absoluta  # noqa: PLC0415
-    return _config(request, forms.PagamentoForm, 'Pagamentos', 'painel/pagamentos.html',
-                   'Alterou a conta de recebimento', instancia=PaymentConfig.load(),
-                   sensivel=True, com_user=True,
-                   extra={'url_webhook': url_absoluta(request, reverse('mp_webhook'))})
+
+    return _config(
+        request,
+        forms.PagamentoForm,
+        'Pagamentos',
+        'painel/pagamentos.html',
+        'Alterou a conta de recebimento',
+        instancia=PaymentConfig.load(),
+        sensivel=True,
+        com_user=True,
+        extra={'url_webhook': url_absoluta(request, reverse('mp_webhook'))},
+    )
 
 
 @so_dono
@@ -441,14 +551,22 @@ def email(request):
         if not para:
             messages.error(request, 'Sua conta não tem e-mail para receber o teste.')
         elif permitido('email-teste', request.user.pk, 5, 600) and enviar(
-                'Teste de e-mail', 'Se você está lendo isto, o envio está funcionando.', [para]):
+            'Teste de e-mail', 'Se você está lendo isto, o envio está funcionando.', [para]
+        ):
             messages.success(request, f'Teste enviado para {para}.')
         else:
             messages.error(request, 'O envio falhou. Confira servidor, usuário e senha.')
         return redirect('painel:email')
-    return _config(request, forms.EmailForm, 'E-mail', 'painel/email.html',
-                   'Alterou o servidor de e-mail', instancia=IntegrationConfig.load(),
-                   sensivel=True, com_user=True)
+    return _config(
+        request,
+        forms.EmailForm,
+        'E-mail',
+        'painel/email.html',
+        'Alterou o servidor de e-mail',
+        instancia=IntegrationConfig.load(),
+        sensivel=True,
+        com_user=True,
+    )
 
 
 def recursos(request):
@@ -456,29 +574,39 @@ def recursos(request):
     site, cfg = SiteConfig.load(), IntegrationConfig.load()
     parte = request.POST.get('parte')
     form = forms.RecursosForm(request.POST if parte == 'site' else None, instance=site)
-    ia = forms.ChaveIAForm(request.POST if parte == 'ia' else None, instance=cfg,
-                           user=request.user) if request.user.is_superuser else None
+    ia = (
+        forms.ChaveIAForm(request.POST if parte == 'ia' else None, instance=cfg, user=request.user)
+        if request.user.is_superuser
+        else None
+    )
     if request.method == 'POST':
         alvo = form if parte == 'site' else ia
         if alvo is None:
             raise Http404
         if alvo.is_valid():
             alvo.save()
-            auditar(request, 'Alterou assistente e provador' if parte == 'site'
-                    else 'Alterou a inteligência artificial', _rotulos(alvo), parte == 'ia')
+            auditar(
+                request,
+                'Alterou assistente e provador' if parte == 'site' else 'Alterou a inteligência artificial',
+                _rotulos(alvo),
+                parte == 'ia',
+            )
             messages.success(request, 'Alterações salvas.')
             return redirect('painel:recursos')
         messages.error(request, 'Confira os campos destacados.')
-    return render(request, 'painel/recursos.html', {
-        'form': form, 'ia': ia, 'ia_ligada': bool(cfg.ai_api_key)})
+    return render(
+        request, 'painel/recursos.html', {'form': form, 'ia': ia, 'ia_ligada': bool(cfg.ai_api_key)}
+    )
 
 
 # --- Segurança --------------------------------------------------------------
 
+
 def _destino_seguro(request):
     destino = request.GET.get('next', '')
     seguro = url_has_allowed_host_and_scheme(
-        destino, allowed_hosts={request.get_host()}, require_https=request.is_secure())
+        destino, allowed_hosts={request.get_host()}, require_https=request.is_secure()
+    )
     return destino if seguro else reverse('painel:inicio')
 
 
@@ -519,8 +647,11 @@ def seguranca(request):
 
     if acao == 'ativar' and not ativo and codigo_form.is_valid():
         novo = TOTPDevice.objects.filter(user=user, confirmed=False).first()
-        if novo and permitido('codigo', user.pk, 8, 900) and \
-                novo.verify_token(codigo_form.cleaned_data['codigo'].replace(' ', '')):
+        if (
+            novo
+            and permitido('codigo', user.pk, 8, 900)
+            and novo.verify_token(codigo_form.cleaned_data['codigo'].replace(' ', ''))
+        ):
             novo.confirmed = True
             novo.save()
             otp_login(request, novo)
@@ -538,13 +669,14 @@ def seguranca(request):
         messages.success(request, 'Verificação em duas etapas desativada.')
         return redirect('painel:seguranca')
 
-    contexto = {'ativo': ativo, 'senha_form': senha_form, 'remover': remover,
-                'codigo_form': codigo_form}
+    contexto = {'ativo': ativo, 'senha_form': senha_form, 'remover': remover, 'codigo_form': codigo_form}
     if not ativo:
         novo, _ = TOTPDevice.objects.get_or_create(
-            user=user, confirmed=False, defaults={'name': 'Aplicativo autenticador'})
+            user=user, confirmed=False, defaults={'name': 'Aplicativo autenticador'}
+        )
         contexto['qr'] = segno.make(novo.config_url, error='m').svg_inline(scale=4, border=2, omitsize=True)
         import base64  # noqa: PLC0415
+
         contexto['chave'] = base64.b32encode(novo.bin_key).decode().rstrip('=')
     else:
         contexto['codigos_restantes'] = StaticToken.objects.filter(device__user=user).count()
@@ -563,6 +695,7 @@ def _mostrar_codigos(request):
 @so_dono
 def equipe(request):
     from django.contrib.auth import get_user_model  # noqa: PLC0415
+
     User = get_user_model()
     form = forms.EquipeForm(request.POST or None, user=request.user)
     if request.method == 'POST' and form.is_valid():
@@ -577,14 +710,16 @@ def equipe(request):
         return redirect('painel:equipe')
     pessoas = User.objects.filter(is_staff=True, is_active=True).order_by('-is_superuser', 'username')
     com_2fa = set(TOTPDevice.objects.filter(confirmed=True).values_list('user_id', flat=True))
-    return render(request, 'painel/equipe.html', {
-        'form': form, 'pessoas': [(p, p.pk in com_2fa) for p in pessoas]})
+    return render(
+        request, 'painel/equipe.html', {'form': form, 'pessoas': [(p, p.pk in com_2fa) for p in pessoas]}
+    )
 
 
 @so_dono
 @require_POST
 def equipe_remover(request, pk):
     from django.contrib.auth import get_user_model  # noqa: PLC0415
+
     conta = get_object_or_404(get_user_model(), pk=pk, is_staff=True)
     if conta == request.user:
         messages.error(request, 'Você não pode remover o próprio acesso.')
@@ -598,5 +733,4 @@ def equipe_remover(request, pk):
 
 @so_dono
 def historico(request):
-    return render(request, 'painel/historico.html', {
-        'pagina': _paginar(request, AuditLog.objects.all(), 50)})
+    return render(request, 'painel/historico.html', {'pagina': _paginar(request, AuditLog.objects.all(), 50)})

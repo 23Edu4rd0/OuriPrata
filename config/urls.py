@@ -34,9 +34,7 @@ if 'django_browser_reload' in settings.INSTALLED_APPS:
     ]
 
 if settings.DEBUG:
-    urlpatterns += static(
-        settings.MEDIA_URL, document_root=settings.MEDIA_ROOT
-    )
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
 else:
     # As fotos das peças são enviadas pelo admin em tempo de execução, então
     # não passam pelo collectstatic e o whitenoise não as enxerga. O helper

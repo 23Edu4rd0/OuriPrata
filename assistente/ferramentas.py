@@ -17,27 +17,29 @@ DEFINICOES = [
             'Busca peças publicadas no catálogo da loja. Use sempre que a pessoa procurar, '
             'comparar ou pedir sugestão de joia, inclusive presentes. Aceita texto livre com '
             'tipo, material, ocasião e faixa de preço, por exemplo "brinco prata até 200". '
-            'Sem resultado, tente termos mais amplos.'),
+            'Sem resultado, tente termos mais amplos.'
+        ),
         'input_schema': {
             'type': 'object',
             'properties': {'consulta': {'type': 'string', 'description': 'Texto da busca'}},
-            'required': ['consulta'], 'additionalProperties': False,
+            'required': ['consulta'],
+            'additionalProperties': False,
         },
         'strict': True,
     },
     {
         'name': 'ver_promocoes_e_cupons',
         'description': 'Lista as peças em promoção e os cupons que estão valendo agora.',
-        'input_schema': {'type': 'object', 'properties': {}, 'required': [],
-                         'additionalProperties': False},
+        'input_schema': {'type': 'object', 'properties': {}, 'required': [], 'additionalProperties': False},
         'strict': True,
     },
     {
         'name': 'ver_informacoes_da_loja',
-        'description': ('Contato, horário, endereço, formas de pagamento e entrega, categorias, '
-                        'materiais e perguntas frequentes.'),
-        'input_schema': {'type': 'object', 'properties': {}, 'required': [],
-                         'additionalProperties': False},
+        'description': (
+            'Contato, horário, endereço, formas de pagamento e entrega, categorias, '
+            'materiais e perguntas frequentes.'
+        ),
+        'input_schema': {'type': 'object', 'properties': {}, 'required': [], 'additionalProperties': False},
         'strict': True,
     },
 ]
@@ -49,9 +51,14 @@ def _precos_visiveis():
 
 
 def _peca(p, precos):
-    dados = {'codigo': p.slug, 'nome': p.name, 'material': p.material.name,
-             'categoria': p.category.name if p.category else '',
-             'descricao': (p.description or '')[:240], 'esgotada': p.is_out_of_stock}
+    dados = {
+        'codigo': p.slug,
+        'nome': p.name,
+        'material': p.material.name,
+        'categoria': p.category.name if p.category else '',
+        'descricao': (p.description or '')[:240],
+        'esgotada': p.is_out_of_stock,
+    }
     if precos:
         dados['preco'] = brl(p.current_price) or 'sob consulta'
         if p.is_on_sale:
@@ -79,22 +86,39 @@ def informacoes():
     abertas = vendas_abertas(site)
     pagamento = PaymentConfig.load()
     return {
-        'loja': site.brand_name, 'whatsapp': site.whatsapp_display,
-        'endereco': f'{site.address} {site.city}'.strip(), 'horario': site.opening_hours,
+        'loja': site.brand_name,
+        'whatsapp': site.whatsapp_display,
+        'endereco': f'{site.address} {site.city}'.strip(),
+        'horario': site.opening_hours,
         'venda_online': abertas,
-        'como_comprar': ('Pelo carrinho do site.' if abertas else
-                         'Pelo WhatsApp: a pessoa monta a lista no site e envia.'),
-        'pagamento': [n for ok, n in ((abertas and pagamento.pix_ready, 'Pix'),
-                                      (abertas and pagamento.mp_ready, 'Cartão ou boleto')) if ok],
-        'entrega': [{'nome': o.name, 'prazo': o.days, 'preco': brl(o.price),
-                     'gratis_a_partir_de': brl(o.free_above) if o.free_above else None,
-                     'estados': o.states or 'todo o Brasil'}
-                    for o in ShippingOption.objects.filter(is_active=True)] if abertas else [],
+        'como_comprar': (
+            'Pelo carrinho do site.' if abertas else 'Pelo WhatsApp: a pessoa monta a lista no site e envia.'
+        ),
+        'pagamento': [
+            n
+            for ok, n in (
+                (abertas and pagamento.pix_ready, 'Pix'),
+                (abertas and pagamento.mp_ready, 'Cartão ou boleto'),
+            )
+            if ok
+        ],
+        'entrega': [
+            {
+                'nome': o.name,
+                'prazo': o.days,
+                'preco': brl(o.price),
+                'gratis_a_partir_de': brl(o.free_above) if o.free_above else None,
+                'estados': o.states or 'todo o Brasil',
+            }
+            for o in ShippingOption.objects.filter(is_active=True)
+        ]
+        if abertas
+        else [],
         'categorias': list(Category.objects.values_list('name', flat=True)),
         'materiais': list(Material.objects.values_list('name', flat=True)),
         'perguntas_frequentes': [
-            {'pergunta': f.question, 'resposta': f.answer}
-            for f in Faq.objects.filter(is_active=True)[:30]],
+            {'pergunta': f.question, 'resposta': f.answer} for f in Faq.objects.filter(is_active=True)[:30]
+        ],
     }
 
 
@@ -106,10 +130,18 @@ def executar(nome, entrada):
         return {'pecas': [_peca(p, precos) for p in pecas]}, pecas
     if nome == 'ver_promocoes_e_cupons':
         pecas, cupons = promocoes()
-        return {'pecas': [_peca(p, precos) for p in pecas],
-                'cupons': [{'codigo': c.code, 'desconto': c.label, 'descricao': c.description,
-                            'compra_minima': brl(c.min_subtotal) if c.min_subtotal else None}
-                           for c in cupons]}, pecas
+        return {
+            'pecas': [_peca(p, precos) for p in pecas],
+            'cupons': [
+                {
+                    'codigo': c.code,
+                    'desconto': c.label,
+                    'descricao': c.description,
+                    'compra_minima': brl(c.min_subtotal) if c.min_subtotal else None,
+                }
+                for c in cupons
+            ],
+        }, pecas
     if nome == 'ver_informacoes_da_loja':
         return informacoes(), []
     raise KeyError(nome)

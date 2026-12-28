@@ -27,16 +27,15 @@ def validar_chave(tipo, chave):
             numero = '55' + numero
         if len(numero) in {12, 13} and numero.startswith('55'):
             return f'+{numero}'
-    if tipo == 'aleatoria' and re.fullmatch(
-        r'[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}', chave.lower()
-    ):
+    if tipo == 'aleatoria' and re.fullmatch(r'[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}', chave.lower()):
         return chave.lower()
     raise ValueError('A chave não corresponde ao tipo escolhido.')
 
 
 def _ascii(texto, limite):
     sem_acento = unicodedata.normalize('NFKD', texto).encode('ascii', 'ignore').decode()
-    return re.sub(r'[^A-Za-z0-9 ]', '', sem_acento).strip()[:limite].strip()
+    limpo = ' '.join(re.sub(r'[^A-Za-z0-9 ]', '', sem_acento).split())
+    return limpo[:limite].strip()
 
 
 def _campo(ident, valor):

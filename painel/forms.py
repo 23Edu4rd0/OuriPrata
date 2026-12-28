@@ -57,8 +57,8 @@ class PainelForm(EstiloMixin, forms.ModelForm):
                 campo.widget = ImagemWidget()
             elif isinstance(campo, forms.DateTimeField):
                 campo.widget = forms.DateTimeInput(
-                    format=DATA_HORA,
-                    attrs={'type': 'datetime-local', 'class': 'op-field op-field--block'})
+                    format=DATA_HORA, attrs={'type': 'datetime-local', 'class': 'op-field op-field--block'}
+                )
                 campo.input_formats = [DATA_HORA]
 
     def clean(self):
@@ -81,10 +81,14 @@ class ConfirmacaoMixin(forms.Form):
     """
 
     senha_atual = forms.CharField(
-        label='Sua senha', widget=forms.PasswordInput(attrs={'autocomplete': 'current-password'}))
+        label='Sua senha', widget=forms.PasswordInput(attrs={'autocomplete': 'current-password'})
+    )
     codigo = forms.CharField(
-        label='Código de verificação', required=False, max_length=20,
-        widget=forms.TextInput(attrs={'autocomplete': 'one-time-code', 'inputmode': 'numeric'}))
+        label='Código de verificação',
+        required=False,
+        max_length=20,
+        widget=forms.TextInput(attrs={'autocomplete': 'one-time-code', 'inputmode': 'numeric'}),
+    )
 
     def __init__(self, *args, user, **kwargs):
         self.user = user
@@ -113,8 +117,10 @@ def conferir_codigo(user, codigo):
     codigo = (codigo or '').replace(' ', '').lower()
     if not codigo:
         return None
-    for dispositivo in [*TOTPDevice.objects.filter(user=user, confirmed=True),
-                        *StaticDevice.objects.filter(user=user, confirmed=True)]:
+    for dispositivo in [
+        *TOTPDevice.objects.filter(user=user, confirmed=True),
+        *StaticDevice.objects.filter(user=user, confirmed=True),
+    ]:
         if verify_token(user, dispositivo.persistent_id, codigo):
             return dispositivo
     return None
@@ -131,9 +137,13 @@ class SegredoMixin:
         for nome in self.segredos:
             atual = self._atuais[nome]
             self.initial[nome] = ''
-            self.fields[nome].widget = forms.PasswordInput(attrs={
-                'autocomplete': 'new-password', 'class': 'op-field op-field--block',
-                'placeholder': f'•••••••• (termina em {atual[-4:]})' if atual else ''})
+            self.fields[nome].widget = forms.PasswordInput(
+                attrs={
+                    'autocomplete': 'new-password',
+                    'class': 'op-field op-field--block',
+                    'placeholder': f'•••••••• (termina em {atual[-4:]})' if atual else '',
+                }
+            )
             if atual:
                 self.fields[nome].help_text = 'Já cadastrado. Preencha só para trocar.'
 
@@ -146,22 +156,49 @@ class SegredoMixin:
 
 # --- Catálogo ---------------------------------------------------------------
 
+
 class ProdutoForm(PainelForm):
     refazer_recorte = forms.BooleanField(
-        label='Gerar de novo a imagem do provador a partir da foto principal', required=False)
+        label='Gerar de novo a imagem do provador a partir da foto principal', required=False
+    )
 
     class Meta:
         model = Product
-        fields = ['name', 'description', 'category', 'material', 'occasion', 'gender',
-                  'price', 'promo_price', 'promo_starts_at', 'promo_ends_at',
-                  'stock_quantity', 'sku', 'weight_grams', 'dimensions', 'image',
-                  'is_active', 'featured', 'search_terms', 'try_on_type', 'try_on_image']
-        labels = {'name': 'Nome', 'description': 'Descrição', 'category': 'Categoria',
-                  'occasion': 'Ocasião', 'gender': 'Gênero', 'stock_quantity': 'Estoque',
-                  'image': 'Foto principal'}
+        fields = [
+            'name',
+            'description',
+            'category',
+            'material',
+            'occasion',
+            'gender',
+            'price',
+            'promo_price',
+            'promo_starts_at',
+            'promo_ends_at',
+            'stock_quantity',
+            'sku',
+            'weight_grams',
+            'dimensions',
+            'image',
+            'is_active',
+            'featured',
+            'search_terms',
+            'try_on_type',
+            'try_on_image',
+        ]
+        labels = {
+            'name': 'Nome',
+            'description': 'Descrição',
+            'category': 'Categoria',
+            'occasion': 'Ocasião',
+            'gender': 'Gênero',
+            'stock_quantity': 'Estoque',
+            'image': 'Foto principal',
+        }
         help_texts = {
             'stock_quantity': 'Em branco = sem controle. Se a peça tem tamanhos, use a tabela de tamanhos.',
-            'promo_price': 'Menor que o preço normal. Em branco, sem promoção.'}
+            'promo_price': 'Menor que o preço normal. Em branco, sem promoção.',
+        }
         widgets = {'description': forms.Textarea(attrs={'rows': 5})}
 
 
@@ -180,9 +217,9 @@ class TamanhoForm(PainelForm):
 
 
 FotosFormSet = inlineformset_factory(
-    Product, ProductImage, form=FotoForm, extra=1, max_num=10, validate_max=True)
-TamanhosFormSet = inlineformset_factory(
-    Product, ProductVariant, form=TamanhoForm, extra=1, max_num=40)
+    Product, ProductImage, form=FotoForm, extra=1, max_num=10, validate_max=True
+)
+TamanhosFormSet = inlineformset_factory(Product, ProductVariant, form=TamanhoForm, extra=1, max_num=40)
 
 
 class CategoriaForm(PainelForm):
@@ -210,26 +247,47 @@ class ColecaoForm(PainelForm):
     class Meta:
         model = Collection
         fields = ['name', 'description', 'image', 'featured', 'is_season', 'season_label', 'products']
-        labels = {'name': 'Nome', 'description': 'Descrição', 'image': 'Imagem',
-                  'featured': 'Mostrar na página inicial', 'products': 'Peças'}
-        widgets = {'products': forms.CheckboxSelectMultiple,
-                   'description': forms.Textarea(attrs={'rows': 3})}
+        labels = {
+            'name': 'Nome',
+            'description': 'Descrição',
+            'image': 'Imagem',
+            'featured': 'Mostrar na página inicial',
+            'products': 'Peças',
+        }
+        widgets = {'products': forms.CheckboxSelectMultiple, 'description': forms.Textarea(attrs={'rows': 3})}
 
 
 # --- Vendas -----------------------------------------------------------------
 
+
 class CupomForm(PainelForm):
     class Meta:
         model = Coupon
-        fields = ['code', 'description', 'kind', 'value', 'min_subtotal', 'starts_at', 'ends_at',
-                  'max_uses', 'max_uses_per_customer', 'first_purchase_only',
-                  'applies_to_sale_items', 'is_public', 'is_active']
+        fields = [
+            'code',
+            'description',
+            'kind',
+            'value',
+            'min_subtotal',
+            'starts_at',
+            'ends_at',
+            'max_uses',
+            'max_uses_per_customer',
+            'first_purchase_only',
+            'applies_to_sale_items',
+            'is_public',
+            'is_active',
+        ]
 
 
 class EntregaForm(PainelForm):
     states = forms.MultipleChoiceField(
-        label='Estados atendidos', choices=ESTADOS, required=False,
-        widget=forms.CheckboxSelectMultiple, help_text='Nenhum marcado = todo o Brasil.')
+        label='Estados atendidos',
+        choices=ESTADOS,
+        required=False,
+        widget=forms.CheckboxSelectMultiple,
+        help_text='Nenhum marcado = todo o Brasil.',
+    )
 
     class Meta:
         model = ShippingOption
@@ -244,6 +302,7 @@ class PedidoForm(PainelForm):
 
 
 # --- Conteúdo ---------------------------------------------------------------
+
 
 class DepoimentoForm(PainelForm):
     class Meta:
@@ -282,15 +341,31 @@ SecoesFormSet = modelformset_factory(HomeSection, form=SecaoForm, extra=0)
 
 # --- Configurações ----------------------------------------------------------
 
+
 class AparenciaForm(PainelForm):
     usar_cor = forms.BooleanField(label='Usar uma cor de destaque própria', required=False)
 
     class Meta:
         model = SiteConfig
-        fields = ['brand_name', 'brand_tagline', 'logo', 'palette', 'accent_color', 'heading_font',
-                  'announcement_active', 'announcement_text', 'announcement_url',
-                  'hero_title', 'hero_subtitle', 'hero_button', 'hero_button_url',
-                  'hero_image', 'hero_image_mobile', 'footer_text', 'meta_description']
+        fields = [
+            'brand_name',
+            'brand_tagline',
+            'logo',
+            'palette',
+            'accent_color',
+            'heading_font',
+            'announcement_active',
+            'announcement_text',
+            'announcement_url',
+            'hero_title',
+            'hero_subtitle',
+            'hero_button',
+            'hero_button_url',
+            'hero_image',
+            'hero_image_mobile',
+            'footer_text',
+            'meta_description',
+        ]
         widgets = {'palette': forms.RadioSelect, 'heading_font': forms.RadioSelect}
 
     def __init__(self, *args, **kwargs):
@@ -306,8 +381,19 @@ class AparenciaForm(PainelForm):
 class ContatoLojaForm(PainelForm):
     class Meta:
         model = SiteConfig
-        fields = ['whatsapp', 'email', 'instagram', 'facebook', 'tiktok', 'address', 'city',
-                  'maps_url', 'opening_hours', 'legal_name', 'legal_document']
+        fields = [
+            'whatsapp',
+            'email',
+            'instagram',
+            'facebook',
+            'tiktok',
+            'address',
+            'city',
+            'maps_url',
+            'opening_hours',
+            'legal_name',
+            'legal_document',
+        ]
 
 
 class VendasForm(PainelForm):
@@ -321,8 +407,18 @@ class PagamentoForm(SegredoMixin, ConfirmacaoMixin, PainelForm):
 
     class Meta:
         model = PaymentConfig
-        fields = ['pix_active', 'pix_key_type', 'pix_key', 'pix_holder', 'pix_city', 'pix_bank',
-                  'pix_discount_percent', 'mp_active', 'mp_access_token', 'mp_webhook_secret']
+        fields = [
+            'pix_active',
+            'pix_key_type',
+            'pix_key',
+            'pix_holder',
+            'pix_city',
+            'pix_bank',
+            'pix_discount_percent',
+            'mp_active',
+            'mp_access_token',
+            'mp_webhook_secret',
+        ]
 
     def clean(self):
         # Valida os dados antes: a confirmação (super) só gasta o código de
@@ -348,7 +444,9 @@ class PagamentoForm(SegredoMixin, ConfirmacaoMixin, PainelForm):
             try:
                 mercadopago.testar_token(token)
             except mercadopago.MercadoPagoErro:
-                self.add_error('mp_access_token', 'O Mercado Pago recusou este token. Confira e tente de novo.')
+                self.add_error(
+                    'mp_access_token', 'O Mercado Pago recusou este token. Confira e tente de novo.'
+                )
         return dados
 
 
@@ -384,9 +482,15 @@ class RecursosForm(PainelForm):
 
 # --- Segurança e equipe -----------------------------------------------------
 
+
 class CodigoForm(EstiloMixin, forms.Form):
-    codigo = forms.CharField(label='Código de 6 dígitos', max_length=20, widget=forms.TextInput(
-        attrs={'autocomplete': 'one-time-code', 'inputmode': 'numeric', 'autofocus': True}))
+    codigo = forms.CharField(
+        label='Código de 6 dígitos',
+        max_length=20,
+        widget=forms.TextInput(
+            attrs={'autocomplete': 'one-time-code', 'inputmode': 'numeric', 'autofocus': True}
+        ),
+    )
 
 
 class ConfirmarForm(EstiloMixin, ConfirmacaoMixin):
@@ -394,16 +498,23 @@ class ConfirmarForm(EstiloMixin, ConfirmacaoMixin):
 
 
 class EquipeForm(EstiloMixin, ConfirmacaoMixin):
-    email = forms.EmailField(label='E-mail da conta')
-    papel = forms.ChoiceField(label='Acesso', choices=[
-        ('equipe', 'Equipe — peças, pedidos e conteúdo'),
-        ('dono', 'Dono — tudo, inclusive pagamentos e equipe')])
+    email = forms.EmailField(
+        label='E-mail da conta', help_text='Confirme antes com a pessoa que a conta é dela.'
+    )
+    papel = forms.ChoiceField(
+        label='Acesso',
+        choices=[
+            ('equipe', 'Equipe — peças, pedidos e conteúdo'),
+            ('dono', 'Dono — tudo, inclusive pagamentos e equipe'),
+        ],
+    )
 
     field_order = ['email', 'papel', 'senha_atual', 'codigo']
 
     def clean(self):
-        contas = list(User.objects.filter(
-            db.Q(email__iexact=self.cleaned_data.get('email', '')), is_active=True)[:2])
+        contas = list(
+            User.objects.filter(db.Q(email__iexact=self.cleaned_data.get('email', '')), is_active=True)[:2]
+        )
         if len(contas) != 1:
             self.add_error('email', 'Não há conta com este e-mail. Peça para a pessoa se cadastrar no site.')
         else:

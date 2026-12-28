@@ -12,10 +12,19 @@ urlpatterns = [
     path('favoritos/alternar/', views.toggle_wishlist, name='toggle_wishlist'),
     path('favoritos/sincronizar/', views.sync_wishlist, name='sync_wishlist'),
     path('senha/', views.PasswordResetView.as_view(), name='password_reset'),
-    path('senha/enviada/', auth_views.PasswordResetDoneView.as_view(
-        template_name='accounts/senha_enviada.html'), name='password_reset_done'),
-    path('senha/nova/<uidb64>/<token>/', auth_views.PasswordResetConfirmView.as_view(
-        template_name='accounts/senha_nova.html'), name='password_reset_confirm'),
-    path('senha/pronta/', auth_views.PasswordResetCompleteView.as_view(
-        template_name='accounts/senha_pronta.html'), name='password_reset_complete'),
+    path(
+        'senha/enviada/',
+        auth_views.PasswordResetDoneView.as_view(template_name='accounts/senha_enviada.html'),
+        name='password_reset_done',
+    ),
+    path(
+        'senha/nova/<uidb64>/<token>/',
+        auth_views.PasswordResetConfirmView.as_view(template_name='accounts/senha_nova.html'),
+        name='password_reset_confirm',
+    ),
+    path(
+        'senha/pronta/',
+        auth_views.PasswordResetCompleteView.as_view(template_name='accounts/senha_pronta.html'),
+        name='password_reset_complete',
+    ),
 ]

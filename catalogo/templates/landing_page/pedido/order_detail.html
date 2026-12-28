@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load static loja %}
 {% block title %}Pedido {{ pedido.code }} — {{ site.brand_name }}{% endblock %}
-{% block head_extra %}<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">{% endblock %}
+{% block head_extra %}<meta name="robots" content="noindex"><meta name="referrer" content="same-origin">{% endblock %}
 {% block content %}
 <div class="op-container max-w-5xl pb-20 pt-10 md:pt-14" id="pedido" {% if limpar_carrinho %}data-limpar-carrinho{% endif %}>
   <p class="text-ink/70">Pedido {{ pedido.code }}, feito em {{ pedido.created_at|date:'d/m/Y \à\s H:i' }}</p>

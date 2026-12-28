@@ -26,9 +26,7 @@ load_dotenv(BASE_DIR / '.env', override=False)
 
 def env_list(nome):
     """Lê uma variável com valores separados por vírgula."""
-    return [
-        item.strip() for item in os.getenv(nome, '').split(',') if item.strip()
-    ]
+    return [item.strip() for item in os.getenv(nome, '').split(',') if item.strip()]
 
 
 def env_bool(nome, padrao='False'):
