@@ -11,7 +11,7 @@ from django.contrib.auth.forms import PasswordChangeForm
 from django.core.paginator import Paginator
 from django.db import transaction
 from django.db.models import Count, ProtectedError, Q, Sum
-from django.http import Http404
+from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -23,7 +23,7 @@ from django_otp.plugins.otp_totp.models import TOTPDevice
 
 from catalogo.busca import normalizar
 from catalogo.models import Category, Collection, Material, Occasion, Product, Review
-from loja import tema
+from loja import backup, metricas, tema
 from loja.auditoria import auditar
 from loja.emails import enviar
 from loja.forms import CLASSE
@@ -103,7 +103,19 @@ def inicio(request):
             'recentes': Order.objects.all()[:6],
             'falta': falta,
             'aberta': vendas_abertas(),
+            'numeros': metricas.resumo(30),
+            'cobrar_backup': request.user.is_superuser and backup.atrasado() and Product.objects.exists(),
         },
+    )
+
+
+def resultados(request):
+    dias = {'7': 7, '90': 90}.get(request.GET.get('dias'), 30)
+    link = f'{request.build_absolute_uri(reverse("home"))}?utm_source=instagram'
+    return render(
+        request,
+        'painel/resultados.html',
+        {'dias': dias, 'periodos': [7, 30, 90], 'r': metricas.resumo(dias), 'link_bio': link},
     )
 
 
@@ -597,6 +609,17 @@ def recursos(request):
     return render(
         request, 'painel/recursos.html', {'form': form, 'ia': ia, 'ia_ligada': bool(cfg.ai_api_key)}
     )
+
+
+@so_dono
+def copia(request):
+    form = forms.ConfirmarForm(request.POST or None, user=request.user)
+    if request.method == 'POST' and form.is_valid():
+        arquivo = backup.gerar()
+        auditar(request, backup.ACAO, sensivel=True)
+        nome = f'ouriprata-{timezone.localtime():%Y-%m-%d-%Hh%M}.zip'
+        return FileResponse(arquivo, as_attachment=True, filename=nome)
+    return render(request, 'painel/backup.html', {'form': form, 'ultimo': backup.ultimo()})
 
 
 # --- Segurança --------------------------------------------------------------

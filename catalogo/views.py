@@ -1,4 +1,5 @@
 from decimal import Decimal, InvalidOperation
+from urllib.parse import quote
 
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
@@ -228,6 +229,15 @@ def _dados_estruturados(request, product, stats):
     return dados
 
 
+def _link_whatsapp(site, product, url):
+    if not site.whatsapp_url:
+        return ''
+    abertura = (
+        'Quero saber quando esta peça volta' if product.is_out_of_stock else 'Tenho interesse nesta peça'
+    )
+    return f'{site.whatsapp_url}?text={quote(f"Olá! {abertura}: {product.name}\n{url}")}'
+
+
 def product_detail(request, slug):
     product = _peca_visivel(request, slug)
     publicados = Product.objects.published().exclude(pk=product.pk)
@@ -254,10 +264,17 @@ def product_detail(request, slug):
         recently_viewed = [por_id[i] for i in ids if i in por_id]
         user_review = product.reviews.filter(user=request.user).first()
 
+    site = SiteConfig.load()
+    url = request.build_absolute_uri(product.get_absolute_url())
+    whatsapp = _link_whatsapp(site, product, url)
     return render(
         request,
         'landing_page/produtos/product_detail.html',
         {
+            'whatsapp_peca': whatsapp,
+            # Sem venda online a conversa é o objetivo: o WhatsApp vira o botão principal.
+            'vitrine': bool(whatsapp) and not vendas_abertas(site),
+            'provar': product.try_on_available and site.try_on_active,
             'product': product,
             'variants': product.variant_list,
             'related_products': related,
@@ -270,7 +287,7 @@ def product_detail(request, slug):
             'rating_range': range(1, 6),
             'dados_ld': _dados_estruturados(request, product, stats),
             'garantias': Benefit.objects.filter(place='peca', is_active=True)[:3],
-            'url_absoluta': request.build_absolute_uri(product.get_absolute_url()),
+            'url_absoluta': url,
             'imagem_absoluta': (request.build_absolute_uri(product.image.url) if product.image else ''),
         },
     )

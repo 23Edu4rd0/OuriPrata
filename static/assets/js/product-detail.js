@@ -15,7 +15,11 @@
   zoom?.addEventListener('click', (e) => { if (e.target.id !== 'zoomFoto') zoom.close(); });
   document.getElementById('abrirMedidas')?.addEventListener('click', () => document.getElementById('medidas').showModal());
 
+  // O tamanho escolhido entra na mensagem, para a conversa já começar completa.
+  const zap = document.querySelector('[data-whatsapp-peca]');
+  const mensagem = zap && new URL(zap.href).searchParams.get('text');
   document.querySelectorAll('input[name=tamanho]').forEach((r) => r.addEventListener('change', () => {
+    if (zap) zap.href = `${zap.href.split('?')[0]}?text=${encodeURIComponent(`${mensagem}\nTamanho: ${r.value}`)}`;
     const n = Number(r.dataset.estoque);
     document.getElementById('avisoTamanho').textContent = n > 3 ? '' : (n === 1 ? 'Última unidade neste tamanho.' : `Últimas ${n} unidades neste tamanho.`);
   }));

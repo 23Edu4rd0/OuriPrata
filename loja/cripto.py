@@ -47,3 +47,7 @@ class EncryptedField(models.TextField):
 
     def get_prep_value(self, value):
         return cifrar(super().get_prep_value(value) or '')
+
+    def value_to_string(self, obj):
+        # Usado por dumpdata e pelo backup: sem isto a chave sairia aberta.
+        return ''

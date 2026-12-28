@@ -22,7 +22,7 @@
 <body {% if user.is_authenticated %}data-user-authenticated="1"{% endif %}
   data-toggle-wishlist-url="{% url 'toggle_wishlist' %}" data-sync-wishlist-url="{% url 'sync_wishlist' %}"
   data-quote-url="{% url 'quote_cart' %}" data-suggest-url="{% url 'search_suggestions' %}"
-  data-search-url="{% url 'search_products' %}" data-assistant-url="{% url 'assistant' %}">
+  data-search-url="{% url 'search_products' %}" data-assistant-url="{% url 'assistant' %}" data-medir-url="{% url 'measure' %}">
   {% csrf_token %}
   <a href="#conteudo" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-controle focus:bg-ink focus:px-5 focus:py-3 focus:text-white">Ir para o conteúdo</a>
 
@@ -38,6 +38,7 @@
   <script src="{% static 'assets/js/cart.js' %}" defer></script>
   <script src="{% static 'assets/js/wishlist.js' %}" defer></script>
   <script src="{% static 'assets/js/search.js' %}" defer></script>
+  <script src="{% static 'assets/js/medir.js' %}" defer></script>
   {% if site.assistant_active %}<script src="{% static 'assets/js/assistant.js' %}" defer></script>{% endif %}
   {% block extra_js %}{% endblock %}
 </body>

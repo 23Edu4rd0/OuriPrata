@@ -10,6 +10,7 @@ urlpatterns = [
     path('pedido/<uuid:public_id>/paguei/', views.order_inform_payment, name='order_inform_payment'),
     path('pedido/<uuid:public_id>/pagar/', views.order_pay, name='order_pay'),
     path('pagamentos/mercadopago/aviso/', views.mp_webhook, name='mp_webhook'),
+    path('medir/', views.measure, name='measure'),
     path('contato/', views.contact, name='contact_us'),
     path('consulta-personalizada/', views.custom_request, name='consulta_personalizada'),
 ]

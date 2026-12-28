@@ -102,6 +102,8 @@ A foto usada no provador fica só no seu aparelho. Ela não é enviada para nós
 ## Cookies
 Usamos apenas os necessários para manter a sessão aberta e proteger os formulários. Carrinho e favoritos ficam guardados no seu navegador.
 
+Contamos quantas visitas e quantos cliques no WhatsApp cada peça recebe. É só uma soma por dia: não guardamos quem visitou.
+
 ## Seus direitos
 Você pode pedir acesso, correção ou exclusão dos seus dados a qualquer momento pelos canais de contato. A conta pode ser excluída direto na página de perfil. Registros de pedidos são mantidos pelo prazo exigido em lei."""),
     ('termos', 'Termos de uso', 'Regras para usar o site.',

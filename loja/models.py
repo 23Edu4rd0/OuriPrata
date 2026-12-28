@@ -706,6 +706,44 @@ class AuditLog(models.Model):
         ordering = ['-created_at', '-id']
 
 
+class DailyCount(models.Model):
+    """Soma do dia por peça e origem (veja loja/metricas.py). Sem dado pessoal."""
+
+    VISIT, WHATSAPP = 'visita', 'whatsapp'
+    KINDS = [(VISIT, 'Visita'), (WHATSAPP, 'Clique no WhatsApp')]
+    SOURCES = [
+        ('instagram', 'Instagram'),
+        ('whatsapp', 'WhatsApp'),
+        ('facebook', 'Facebook'),
+        ('google', 'Google'),
+        ('outro', 'Outro site'),
+        ('direto', 'Endereço direto'),
+    ]
+
+    day = models.DateField()
+    kind = models.CharField(max_length=10, choices=KINDS)
+    source = models.CharField(max_length=12, choices=SOURCES)
+    product = models.ForeignKey('catalogo.Product', on_delete=models.CASCADE, null=True, related_name='+')
+    total = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=['day', 'kind', 'source', 'product'],
+                condition=models.Q(product__isnull=False),
+                name='contagem_unica_por_peca',
+            ),
+            models.UniqueConstraint(
+                fields=['day', 'kind', 'source'],
+                condition=models.Q(product__isnull=True),
+                name='contagem_unica_do_site',
+            ),
+        ]
+
+    def __str__(self):
+        return f'{self.day} {self.kind} {self.source}: {self.total}'
+
+
 class RateLimitCounter(models.Model):
     """Contador por janela de tempo (veja loja/limites.py)."""
 

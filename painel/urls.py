@@ -6,6 +6,8 @@ app_name = 'painel'
 
 urlpatterns = [
     path('', views.inicio, name='inicio'),
+    path('resultados/', views.resultados, name='resultados'),
+    path('backup/', views.copia, name='backup'),
     path('verificar/', views.verificar, name='verificar'),
     path('pedidos/', views.pedidos, name='pedidos'),
     path('pedidos/<int:pk>/', views.pedido, name='pedido'),

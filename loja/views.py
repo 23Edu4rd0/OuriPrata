@@ -12,7 +12,7 @@ from django.utils import timezone
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 
-from . import mercadopago, pix
+from . import mercadopago, metricas, pix
 from .auditoria import emails_dos_donos
 from .documentos import ESTADOS
 from .emails import enviar
@@ -333,6 +333,29 @@ def mp_webhook(request):
         # Erro nosso ou deles: 5xx faz o Mercado Pago tentar de novo.
         return HttpResponse(status=503)
     return HttpResponse(status=200)
+
+
+# --- Contagem ----------------------------------------------------------------
+
+
+@require_POST
+def measure(request):
+    """Soma uma visita ou um clique no WhatsApp (veja loja/metricas.py)."""
+    vazio = HttpResponse(status=204)
+    if request.user.is_staff:  # quem cuida da loja não é visita
+        return vazio
+    if len(request.body) > MAX_CORPO or not permitido('medir', ip_do_cliente(request), 60, 60):
+        return HttpResponse(status=429)
+    try:
+        dados = json.loads(request.body)
+        tipo, origem, pecas = dados['tipo'], dados['origem'], dados.get('pecas', [])
+        valido = tipo in metricas.TIPOS and origem in metricas.ORIGENS and isinstance(pecas, list)
+    except (ValueError, RecursionError, KeyError, TypeError, AttributeError):
+        valido = False
+    if not valido:
+        return HttpResponse(status=400)
+    metricas.registrar(tipo, origem, [limpo(p, 60) for p in pecas[: metricas.MAX_PECAS]])
+    return vazio
 
 
 # --- Contato ----------------------------------------------------------------

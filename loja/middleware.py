@@ -1,9 +1,31 @@
 from django.conf import settings
 from django.contrib.auth.views import redirect_to_login
-from django.http import Http404
+from django.db import DatabaseError, connection
+from django.http import Http404, HttpResponse
 from django.shortcuts import redirect
 from django.urls import reverse
 from django_otp import user_has_device
+
+
+class SaudeMiddleware:
+    """Responde /saude/ antes de tudo.
+
+    O Railway consulta com um domínio dele e sem HTTPS: ALLOWED_HOSTS e o
+    redirecionamento barrariam a consulta e o deploy nunca ficaria pronto.
+    """
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        if request.path != '/saude/':
+            return self.get_response(request)
+        try:
+            with connection.cursor() as c:
+                c.execute('SELECT 1')
+        except DatabaseError:
+            return HttpResponse('banco fora do ar', status=503, content_type='text/plain')
+        return HttpResponse('ok', content_type='text/plain')
 
 
 class SegurancaMiddleware:

@@ -16,7 +16,8 @@ class Profile(models.Model):
 
 @receiver(post_save, sender=settings.AUTH_USER_MODEL)
 def create_profile(sender, instance, created, **kwargs):
-    if created:
+    # raw: carga de backup, que já traz o Profile.
+    if created and not kwargs.get('raw'):
         Profile.objects.create(user=instance)
 
 

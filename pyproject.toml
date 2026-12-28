@@ -44,7 +44,7 @@ migrate = 'python manage.py migrate'
 migrations = 'python manage.py makemigrations'
 test = 'python manage.py test'
 
-prod = 'DJANGO_ENV=production python manage.py collectstatic --noinput && DJANGO_ENV=production SECURE_SSL_REDIRECT=False gunicorn config.wsgi:application --bind 0.0.0.0:8000'
+prod = 'DJANGO_ENV=production python manage.py collectstatic --noinput && DJANGO_ENV=production SECURE_SSL_REDIRECT=False gunicorn config.wsgi:application --worker-class gthread --workers 2 --threads 8 --bind 0.0.0.0:8000'
 check = 'DJANGO_ENV=production python manage.py check --deploy'
 
 style = 'python manage.py tailwind start'

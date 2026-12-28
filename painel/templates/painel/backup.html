@@ -1,0 +1,7 @@
+{% extends 'painel/base.html' %}
+{% block title %}Backup{% endblock %}{% block titulo %}Backup{% endblock %}{% block descricao %}<p class="mt-1 max-w-[62ch]">Uma cópia de peças, fotos, textos, pedidos e contas. Baixe toda semana e guarde fora deste computador, como num Drive só seu.</p>{% endblock %}
+{% block conteudo %}<form method="post" class="space-y-6" autocomplete="off" novalidate>{% csrf_token %}{% include 'landing_page/partials/_erros.html' %}
+<section class="op-panel"><p class="text-ink">Último backup: <strong>{% if ultimo %}{{ ultimo|date:'d/m/Y H:i' }}{% else %}nenhum ainda{% endif %}</strong></p>
+<div class="op-alert op-alert--warn mt-4"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i><p>O arquivo tem dados de clientes. Não envie por WhatsApp nem e-mail.</p></div>
+<p class="op-help mt-4">Ficam de fora as chaves do Mercado Pago, do e-mail e da IA, e a verificação em duas etapas. Depois de restaurar, cadastre tudo isso de novo. A restauração é feita por quem cuida do servidor (passo a passo no README).</p></section>
+{% include 'painel/_confirmar.html' %}<button class="op-btn op-btn--primary"><i class="bi bi-cloud-download" aria-hidden="true"></i>Baixar backup</button></form>{% endblock %}
